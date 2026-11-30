@@ -1215,6 +1215,56 @@ body{background-repeat:no-repeat;transition:background-color .3s var(--ease-s)}
   .invp-st{top:auto;bottom:130px;right:14px;font-size:20px}
   .invp-sg .sg{margin-left:auto}
 }
+/* ===== Kalender: tanda jadwal berupa kotak kecil di bawah angka ===== */
+.cal .cc{align-items:center;gap:4px;padding:8px 4px 6px}
+.cal .cn{width:auto;min-width:34px;height:34px;padding:0 6px;border-radius:calc(10px*var(--rs,1));font-size:15px;font-weight:700;align-self:center;display:grid;place-items:center}
+.cal .cc.today .cn{background:var(--primary);color:var(--on-primary);box-shadow:none}
+.cal .chip{display:block;width:100%;padding:2px 5px;border-radius:calc(4px*var(--rs,1));font-size:11px;font-weight:600;line-height:1.3;text-align:left;box-shadow:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-transform:lowercase}
+.cal .chip .ci{display:none}
+.cal .chip .ct{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal .chip.terjadwal{background:rgba(37,99,235,.16);color:var(--info)}
+.cal .chip.berjalan{background:rgba(245,158,11,.28);color:#7a4a00}
+.cal .chip.selesai{background:var(--ok-soft);color:var(--ok)}
+[data-mode=dark] .cal .chip.terjadwal{background:rgba(96,140,255,.22);color:#a9c1ff}
+[data-mode=dark] .cal .chip.berjalan{background:rgba(245,158,11,.26);color:#fcd34d}
+[data-mode=dark] .cal .chip.selesai{background:rgba(34,197,94,.22);color:#4ade80}
+.cal .more{text-align:center;padding:0;font-size:10.5px}
+/* Kalender ringkas (Beranda) */
+.cal.sm .cc{min-height:64px;padding:5px 2px 4px;gap:3px;align-items:center}
+.cal.sm .cn{min-width:26px;height:26px;font-size:12.5px;border-radius:calc(8px*var(--rs,1));align-self:center}
+.cal.sm .chip{height:auto;min-height:0;padding:1px 3px;font-size:9px;border-radius:calc(3px*var(--rs,1))}
+.cal.sm .chip.terjadwal{background:rgba(37,99,235,.16)}
+.cal.sm .chip.berjalan{background:rgba(245,158,11,.28)}
+.cal.sm .chip.selesai{background:var(--ok-soft)}
+[data-mode=dark] .cal.sm .chip.terjadwal{background:rgba(96,140,255,.22)}
+[data-mode=dark] .cal.sm .chip.berjalan{background:rgba(245,158,11,.26)}
+[data-mode=dark] .cal.sm .chip.selesai{background:rgba(34,197,94,.22)}
+.cal.sm .chip .ct{display:block}
+.cal.sm .more{display:block;font-size:9px}
+@media (max-width:640px){
+  .cal .cc{min-height:74px;padding:6px 2px 4px}
+  .cal .cn{min-width:28px;height:28px;font-size:13.5px;padding:0 4px}
+  .cal .chip{font-size:9.5px;padding:1px 3px}
+}
+/* ===== Kalender: kotak tanda lebih tebal ===== */
+.cal .chip{padding:5px 7px;font-size:12.5px;font-weight:800;line-height:1.35;border-radius:calc(6px*var(--rs,1))}
+.cal .chip.terjadwal{background:var(--info);color:#fff}
+.cal .chip.berjalan{background:var(--amber);color:#2b1c00}
+.cal .chip.selesai{background:var(--ok);color:#fff}
+[data-mode=dark] .cal .chip.terjadwal{background:#3b6fe0;color:#fff}
+[data-mode=dark] .cal .chip.berjalan{background:#f59e0b;color:#2b1c00}
+[data-mode=dark] .cal .chip.selesai{background:#16a34a;color:#fff}
+.cal.sm .chip{padding:3px 4px;font-size:10px;font-weight:800;border-radius:calc(4px*var(--rs,1))}
+.cal.sm .chip.terjadwal{background:var(--info)}
+.cal.sm .chip.berjalan{background:var(--amber)}
+.cal.sm .chip.selesai{background:var(--ok)}
+[data-mode=dark] .cal.sm .chip.terjadwal{background:#3b6fe0}
+[data-mode=dark] .cal.sm .chip.berjalan{background:#f59e0b}
+[data-mode=dark] .cal.sm .chip.selesai{background:#16a34a}
+@media (max-width:640px){
+  .cal .chip{padding:4px 4px;font-size:10.5px}
+  .cal.sm .chip{padding:2px 3px;font-size:9.5px}
+}
 </style>
 </head>
 <body>
@@ -2300,7 +2350,7 @@ function calView(compact){
   for(let i=0;i<nCells;i++){
     const d=new Date(startD.getFullYear(),startD.getMonth(),startD.getDate()+i),ds=toD(d),e0=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
     const list=DB.bookings.filter(b=>b.status!=='batal'&&pd(b.start)<e0&&pd(b.end)>=d).sort((a,b)=>pd(a.start)-pd(b.start));
-    const chips=list.slice(0,3).map(b=>{const v=vehicle(b.vehicleId),st=eff(b),ic={terjadwal:'clock',berjalan:'car',selesai:'check'}[st]||'clock',lb={terjadwal:'Akan mulai',berjalan:'Berjalan',selesai:'Selesai'}[st]||'';return `<button class="chip ${st}" data-act="view-booking" data-id="${b.id}" title="${esc(b.customer)} - ${lb}"><span class="ci">${icon(ic,11)}</span><span class="ct">${esc(b.customer)}${v?' ('+esc(v.name)+')':''}</span></button>`;}).join('');
+    const chips=list.slice(0,3).map(b=>{const v=vehicle(b.vehicleId),st=eff(b),ic={terjadwal:'clock',berjalan:'car',selesai:'check'}[st]||'clock',lb={terjadwal:'Akan mulai',berjalan:'Berjalan',selesai:'Selesai'}[st]||'';return `<button class="chip ${st}" data-act="view-booking" data-id="${b.id}" title="${esc(b.customer)}${v?' - '+esc(v.name):''} - ${lb}"><span class="ct">${esc(v?v.name:b.customer)}</span></button>`;}).join('');
     cells+=`<div class="cc ${d.getMonth()!==mo?'out':''} ${ds===today?'today':''}" data-act="new-booking" data-date="${ds}"><span class="cn">${d.getDate()}</span>${chips}${list.length>3?`<span class="more">+${list.length-3} lagi</span>`:''}</div>`;
   }
   return `<div class="toolbar"><div class="mnav"><button class="iconbtn" data-act="cal-prev" aria-label="Bulan sebelumnya">${icon('chevL')}</button><b>${MONTHS[mo]} ${y}</b><button class="iconbtn" data-act="cal-next" aria-label="Bulan berikutnya">${icon('chevR')}</button></div><button class="btn sm" data-act="cal-today">Bulan ini</button></div>${legend}<div class="cal${compact?' sm':''}">${cells}</div>
