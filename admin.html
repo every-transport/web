@@ -9,6 +9,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* =========================================================
+   DAFTAR ISI CSS
+   1. Variabel & dasar         (:root, body)
+   2. Kerangka                 (Shell: sisi kiri, atas, bawah)
+   3. Komponen                 (tombol, kartu, form, modal)
+   4. Halaman                  (Dashboard, Jadwal, Harga, Keuangan, Pengaturan)
+   5. Responsif & tema         (Laptop, Tablet, HP, terang/gelap, v2-v5)
+   6. Invoice & Kalender
+   7. Kalkulator               (umum + rental)
+   8. v6                       (penyempurnaan HP & desktop, paling akhir)
+
+   Catatan: urutan blok penting. Blok yang lebih bawah menimpa
+   blok di atasnya, jadi jangan dipindah tanpa dicek tampilannya.
+========================================================= */
 :root{
   --primary:#0f766e;--on-primary:#ffffff;--primary-soft:#dff1ee;
   --bg:#eef2f0;--surface:#ffffff;--ink:#14211f;--muted:#5d6b68;--line:#dbe3e0;--side:#0b2e2b;
@@ -1283,55 +1297,165 @@ body{background-repeat:no-repeat;transition:background-color .3s var(--ease-s)}
 .seg.fseg button.on{background:var(--surface);color:var(--primary);box-shadow:0 2px 8px -2px rgba(16,36,33,.25)}
 [data-mode=dark] .seg.fseg button.on{background:var(--primary);color:var(--on-primary)}
 @media (min-width:1101px){.seg.fseg{display:inline-flex;width:auto}}
-/* ===== Kalkulator ===== */
-.calc{display:grid;gap:12px}
-.calc-d{background:var(--bg);border:1px solid var(--line);border-radius:calc(16px*var(--rs,1));padding:12px 16px 14px;text-align:right;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden}
+/* =========================================================
+   KALKULATOR (umum + rental)
+   Ukuran tombol besar supaya mudah diketuk di HP,
+   dan tetap rapi di tablet / desktop.
+========================================================= */
+
+/* --- Ukuran dasar (bisa diubah di satu tempat) --- */
+.calc,.rcalc{
+  --ck-h:clamp(56px,8.6dvh,68px);   /* tinggi tombol angka */
+  --ck-gap:10px;                    /* jarak antar tombol */
+  --step-h:56px;                    /* tinggi tombol + / - */
+  --field-h:52px;                   /* tinggi kolom isian */
+}
+
+/* --- Jendela kalkulator --- */
+.dlg.calc-dlg{width:min(460px,100%)}
+.dlg.calc-dlg .dlg-b{padding-bottom:12px}
+.dlg.calc-dlg .dlg-f .btn{min-height:52px;font-size:15px}
+.dlg.calc-dlg .dlg-f .btn.dlg-main{min-height:56px;font-size:16px}
+
+/* --- Pilihan mode: Umum | Rental --- */
+.seg.cmode{display:flex;width:100%;margin-bottom:14px}
+.seg.cmode button{flex:1;justify-content:center;min-height:48px;font-size:15px}
+
+/* --- Layar hasil --- */
+.calc{display:grid;gap:14px}
+.calc-d{
+  background:var(--bg);border:1px solid var(--line);border-radius:calc(16px*var(--rs,1));
+  padding:12px 16px 14px;min-height:96px;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:4px;text-align:right;
+}
 .calc-e{color:var(--muted);font-size:14px;min-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 .calc-e::-webkit-scrollbar{display:none}
 .calc-o{font-family:var(--display);font-size:38px;font-weight:800;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-.calc-o.sm{font-size:30px}.calc-o.xs{font-size:23px}
+.calc-o.sm{font-size:30px}
+.calc-o.xs{font-size:23px}
 .calc-o.err{font-size:20px;color:var(--bad);font-family:var(--font);font-weight:700}
-.calc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ck{min-height:56px;border:1px solid var(--line);border-radius:calc(14px*var(--rs,1));background:var(--surface);color:var(--ink);font-size:21px;font-weight:700;display:grid;place-items:center;-webkit-appearance:none;appearance:none;touch-action:manipulation;transition:background-color .12s,transform .1s,box-shadow .12s}
+
+/* --- Tombol angka & operator --- */
+.calc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--ck-gap)}
+.ck{
+  min-height:var(--ck-h);border:1px solid var(--line);border-radius:calc(16px*var(--rs,1));
+  background:var(--surface);color:var(--ink);font-size:24px;font-weight:700;
+  display:grid;place-items:center;padding:0;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  box-shadow:0 1px 0 rgba(16,36,33,.06);
+  transition:background-color .12s,transform .08s,box-shadow .12s;
+}
 .ck:hover{background:var(--primary-soft)}
-.ck:active{transform:scale(.95)}
+.ck:active{transform:scale(.94);background:var(--primary-soft);box-shadow:none}
 .ck:focus-visible{outline:0;box-shadow:var(--ring)}
-.ck.fn{background:var(--bg);color:var(--muted);font-size:18px}
-.ck.op{background:var(--primary-soft);color:var(--primary);font-size:24px}
-.ck.eq{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-size:24px}
-.ck.eq:hover{filter:brightness(1.08);background:var(--primary)}
-@media (max-width:420px){.ck{min-height:52px}.calc-o{font-size:34px}}
-/* ===== Kalkulator rental ===== */
-.seg.cmode{display:flex;width:100%;margin-bottom:12px}
-.seg.cmode button{flex:1;justify-content:center;min-height:42px}
+.ck.fn{background:var(--bg);color:var(--muted);font-size:20px}
+.ck.op{background:var(--primary-soft);color:var(--primary);font-size:28px}
+.ck.eq{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-size:28px}
+.ck.eq:hover,.ck.eq:active{background:var(--primary);filter:brightness(1.08)}
+
+/* --- Kalkulator rental: rincian --- */
 .rcalc .calc-d{min-height:84px;position:sticky;top:-4px;z-index:3;box-shadow:0 8px 14px -10px rgba(0,0,0,.35)}
-.rc-lines{margin:6px 0 16px}
-.rc-l{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.rc-lines{margin:8px 0 18px}
+.rc-l{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
 .rc-l span{min-width:0}
 .rc-l small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
 .rc-l b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .rc-l.dis b{color:var(--ok)}
-.rc-l.tot{border-bottom:0;font-size:15px}.rc-l.tot b{color:var(--primary)}
-.rc-h{margin:4px 0 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.rc-l.tot{border-bottom:0;font-size:15.5px}
+.rc-l.tot b{color:var(--primary)}
+.rc-h{margin:6px 0 10px;font-size:13px;font-weight:700;color:var(--muted)}
+
+/* --- Kalkulator rental: isian --- */
+.rcalc .fld{margin-bottom:14px}
+.rcalc .fld input,.rcalc .fld select{min-height:var(--field-h);font-size:16px;border-radius:calc(14px*var(--rs,1))}
 .rc-g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.rc-step{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px}
-.rc-step input{text-align:center;font-weight:700;font-size:18px}
-.rcalc .fld{margin-bottom:12px}
+.rc-step{display:grid;grid-template-columns:var(--step-h) minmax(0,1fr) var(--step-h);gap:10px}
+.rc-step .tbtn{min-height:var(--step-h);font-size:26px;border-radius:calc(14px*var(--rs,1));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rc-step .tbtn:active{transform:scale(.94);background:var(--primary-soft)}
+.rc-step input{text-align:center;font-weight:700;font-size:20px}
+
+/* --- HP kecil / layar pendek --- */
+@media (max-width:420px){
+  .calc,.rcalc{--ck-gap:8px}
+  .calc-o{font-size:34px}
+}
+@media (max-height:640px){
+  .calc,.rcalc{--ck-h:52px}
+}
+
+/* --- Desktop: tombol tidak perlu terlalu besar, dialog lebih lega --- */
+@media (min-width:1100px){
+  .dlg.calc-dlg{width:min(480px,100%)}
+  .calc,.rcalc{--ck-h:62px}
+}
+
+/* =========================================================
+   v6 - PENYEMPURNAAN TAMPILAN HP & DESKTOP
+   Blok ini sengaja di paling akhir supaya menang dari aturan lama.
+========================================================= */
+
+/* --- Layar sentuh: semua tombol minimal 44px dan tanpa kedip biru --- */
+@media (pointer:coarse){
+  .btn,.tab,.chips button,.seg button,.iconbtn,.dbtn,.tbtn,.dtchips button{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .btn{padding-left:18px;padding-right:18px}
+  .fld input,.fld select,.fld textarea{font-size:16px}   /* cegah zoom otomatis iOS */
+  .fld select,.fld input:not([type=checkbox]):not([type=radio]){min-height:48px}
+}
+
+/* --- HP: tombol aksi bawah mengikuti area aman (poni / bar gesture) --- */
+@media (max-width:700px){
+  .dlg-f{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .dlg-f .btn:not(.dlg-main){min-height:48px}
+  .dlg-b{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .actgrid{grid-template-columns:1fr 1fr}
+  .actgrid .btn{min-height:48px}
+}
+
+/* --- Desktop: kursor & fokus jelas, tabel tidak melebar keluar --- */
+@media (hover:hover) and (pointer:fine){
+  .btn,.tab,.seg button,.chips button,.nav button{transition:background-color .15s,border-color .15s,color .15s}
+}
+.dlg-b table,.card-b table{max-width:100%}
+img,svg{max-width:100%}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<noscript>Aktifkan JavaScript untuk memakai dashboard ini.</noscript>
-<div id="app"></div>
-<div id="modal-root"></div>
-<div id="confirm-root"></div>
-<div id="dp-root"></div>
-<div id="toasts" aria-live="polite"></div>
+
+  <noscript>Aktifkan JavaScript untuk memakai dashboard ini.</noscript>
+
+  <!-- Aplikasi utama: seluruh halaman dirender oleh JavaScript ke sini -->
+  <div id="app"></div>
+
+  <!-- Lapisan di atas aplikasi (modal, konfirmasi, kalender, notifikasi) -->
+  <div id="modal-root"></div>
+  <div id="confirm-root"></div>
+  <div id="dp-root"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- Pustaka pihak ketiga untuk laporan PDF & Excel -->
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 'use strict';
+/* =========================================================
+   DAFTAR ISI JAVASCRIPT
+   1. Helpers & ikon             format tanggal, rupiah, ikon
+   2. Penyimpanan (Store)        lokal, GitHub, server sinkron
+   3. Data awal & tema           seed, default, tema warna
+   4. Modal, form, tanggal       openModal, ask, date picker
+   5. Logika bisnis              status, konflik jadwal, laba, premi
+   6. Login & render halaman     Dashboard, Jadwal, Harga, Keuangan
+   7. Booking                    form, simpan, detail
+   8. Google Calendar & ICS      gcalUrl, addToGcal, icsFor
+   9. Laporan PDF & Excel
+  10. Pesan WhatsApp, invoice
+  11. Aksi tombol (actions)      peta data-act -> fungsi
+  12. Kalkulator                 umum + rental (RC)
+========================================================= */
 /* =========================================================
    Helpers
 ========================================================= */
@@ -2668,7 +2792,7 @@ function bookingForm(id,preset){
   preset=preset||{};
   const edit=id?getB(id):null;
   const day=preset.date||toD(new Date(Date.now()+864e5));
-  const b=edit||{customer:'',phone:'',service:preset.service||'driver',vehicleId:preset.vehicleId||((DB.vehicles.find(v=>v.status==='aktif')||{}).id||''),packageId:preset.packageId||(DB.packages[0]||{}).id||'',start:day+'T07:00',end:day+'T19:00',pickup:'',dest:'',driver:'',pax:preset.service==='paket'?10:'',total:'',note:''};
+  const b=edit||{customer:'',phone:'',service:preset.service||'driver',vehicleId:preset.vehicleId||((DB.vehicles.find(v=>v.status==='aktif')||{}).id||''),packageId:preset.packageId||(DB.packages[0]||{}).id||'',start:day+'T07:00',end:day+'T19:00',pickup:'',dest:'',driver:'',premi:preset.premi||'',pax:preset.service==='paket'?10:'',total:'',note:''};
   const vopts=DB.vehicles.filter(v=>v.status==='aktif'||v.id===b.vehicleId).map(v=>[v.id,`${v.name} (${v.plate||'tanpa plat'})`]);
   const body=`<div id="bf">
     <div class="grid2">${fld('Nama pelanggan *',inp('customer',b.customer,'placeholder="Nama pelanggan / instansi" autocomplete="off"'))}${fld('No. WhatsApp',inp('phone',b.phone,'type="tel" placeholder="08xxxxxxxxxx"'))}</div>
@@ -2687,7 +2811,7 @@ function bookingForm(id,preset){
   openModal({title:edit?'Ubah booking':'Booking baru',wide:true,body:body,
     footer:`<button class="btn" data-act="close-modal">Batal</button><button class="btn primary" data-act="save-booking" data-id="${edit?edit.id:''}">${icon('check',16)} Simpan booking</button>`,
     onMount:dlg=>{
-      const root=$('#bf',dlg);let dirty=!!edit&&b.total>0,pdirty=!!edit&&Number(b.premi)>0;const ed={bbm:!!edit&&Number(b.estBbm)>0,tol:!!edit&&Number(b.estTol)>0};
+      const root=$('#bf',dlg);let dirty=!!edit&&b.total>0,pdirty=(!!edit||Number(preset.premi)>0)&&Number(b.premi)>0;const ed={bbm:!!edit&&Number(b.estBbm)>0,tol:!!edit&&Number(b.estTol)>0};
       const g=n=>$(`[name="${n}"]`,root);
       const pbox=()=>{
         const el=$('#pbox',root);if(!el)return;
@@ -3887,14 +4011,18 @@ function calcHtml(){
     ['±','fn','neg','Ubah plus minus'],['0','','0'],[',','',',','Koma desimal'],['=','eq','=','Hitung']];
   return `<div id="calc" class="calc"><div class="calc-d" aria-live="polite"><div id="calc-expr" class="calc-e"></div><div id="calc-out" class="calc-o">0</div></div><div class="calc-g">${keys.map(k=>`<button type="button" class="ck ${k[1]}" data-ck="${k[2]}"${k[3]?` aria-label="${k[3]}" title="${k[3]}"`:''}>${k[0]}</button>`).join('')}</div></div>`;
 }
-/* ---- Kalkulator rental ---- */
+/* ---- Kalkulator rental ----
+   RC     : nilai isian saat ini (layanan, armada, hari, biaya, dll.)
+   rcCalc : hitung rincian & total dari RC
+   rcUpdate / rcSvc : gambar ulang rincian & pilihan armada
+   rcText : teks rincian untuk disalin ke WhatsApp */
 const RC={};
 const RC_SVC={self:'Lepas kunci',driver:'Rental + driver',out:'Charter luar kota',paket:'Paket liburan'};
 const rcUnit=(v,svc)=>Number(svc==='self'?v.priceSelf:svc==='out'?v.priceOut:v.priceDriver)||0;
-const rcVeh=svc=>DB.vehicles.filter(v=>v.status==='aktif'&&rcUnit(v,svc)>0);
+const rcVeh=svc=>svc==='self'?DB.vehicles.slice():DB.vehicles.filter(v=>v.status==='aktif'&&rcUnit(v,svc)>0);
 function rcInit(){
-  Object.assign(RC,{svc:'driver',veh:'',pkg:(DB.packages[0]||{}).id||'',days:1,pax:1,ot:0,bbm:0,tol:0,park:0,meal:0,other:0,disc:0,dp:0});
-  RC.veh=(rcVeh('driver')[0]||{}).id||'';
+  Object.assign(RC,{svc:'self',veh:'',pkg:(DB.packages[0]||{}).id||'',days:1,pax:1,ot:0,bbm:0,tol:0,park:0,meal:0,other:0,premi:0,disc:0,dp:0});
+  RC.veh=(rcVeh('self')[0]||{}).id||'';
 }
 function rcCalc(){
   const L=[],n=k=>Math.max(0,Number(RC[k])||0);let title='';
@@ -3907,7 +4035,7 @@ function rcCalc(){
       L.push({l:'Sewa '+v.name,d:`${rp(u)} × ${days} hari`,v:u*days});
       if(h>0&&Number(v.overtime)>0)L.push({l:'Overtime',d:`${rp(v.overtime)} × ${h} jam`,v:(Number(v.overtime)||0)*h});}
   }
-  [['bbm','BBM'],['tol','Tol'],['park','Parkir'],['meal','Uang makan driver'],['other','Biaya lain']].forEach(x=>{if(n(x[0])>0)L.push({l:x[1],d:'',v:n(x[0])});});
+  [['bbm','BBM'],['tol','Tol'],['park','Parkir'],['meal','Uang makan driver'],['premi','Premi driver'],['other','Biaya lain']].forEach(x=>{if(n(x[0])>0)L.push({l:x[1],d:'',v:n(x[0])});});
   if(n('disc')>0)L.push({l:'Diskon',d:'',v:-n('disc'),dis:true});
   const total=Math.max(0,L.reduce((t,x)=>t+x.v,0)),dp=Math.min(n('dp'),total);
   return {L:L,total:total,dp:dp,sisa:total-dp,title:title};
@@ -3925,7 +4053,7 @@ function rcSvc(){
   $$('[data-for="veh"]').forEach(e=>{e.hidden=pk;});$$('[data-for="pkg"]').forEach(e=>{e.hidden=!pk;});
   if(!pk){const sel=$('#rc-veh'),vs=rcVeh(RC.svc);
     if(!vs.some(v=>v.id===RC.veh))RC.veh=(vs[0]||{}).id||'';
-    sel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.id)}"${v.id===RC.veh?' selected':''}>${esc(v.name)} · ${rp(rcUnit(v,RC.svc))}/hari</option>`).join(''):'<option value="">Belum ada armada</option>';}
+    sel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.id)}"${v.id===RC.veh?' selected':''}>${esc(v.name)} · ${rcUnit(v,RC.svc)>0?rp(rcUnit(v,RC.svc))+'/hari':'harga belum diatur'}</option>`).join(''):'<option value="">Belum ada armada</option>';}
 }
 function rcText(){
   const r=rcCalc();let t=`*Estimasi biaya sewa*\n${r.title}\n`;
@@ -3938,7 +4066,7 @@ function rcHtml(){
   const f=(l,i)=>`<div class="fld"><span>${l}</span>${i}</div>`;
   const step=(k,min)=>`<div class="rc-step"><button type="button" class="tbtn" data-rc-step="${k}" data-d="-1" data-min="${min}" aria-label="Kurangi">−</button><input type="number" inputmode="numeric" min="${min}" data-rc="${k}" value="${RC[k]}"><button type="button" class="tbtn" data-rc-step="${k}" data-d="1" data-min="${min}" aria-label="Tambah">+</button></div>`;
   const mi=k=>`<input type="number" inputmode="numeric" min="0" step="1000" placeholder="0" data-rc="${k}"><small class="mh" data-mh="${k}"></small>`;
-  const svc=[['self','Lepas kunci'],['driver','Rental + driver'],['out','Charter luar kota']].concat(DB.packages.length?[['paket','Paket liburan']]:[]);
+  const svc=[['self','Lepas kunci']];
   return `<div id="rcalc" class="rcalc" hidden><div class="calc-d"><div class="calc-e">Total estimasi</div><div id="rc-total" class="calc-o">Rp 0</div></div><div id="rc-lines" class="rc-lines"></div>
     <label class="fld"><span>Layanan</span><select data-rc="svc">${svc.map(o=>`<option value="${o[0]}"${o[0]===RC.svc?' selected':''}>${o[1]}</option>`).join('')}</select></label>
     <label class="fld" data-for="veh"><span>Armada</span><select id="rc-veh" data-rc="veh"></select></label>
@@ -3949,7 +4077,8 @@ function rcHtml(){
     <p class="rc-h">Biaya tambahan (opsional)</p>
     <div class="rc-g2"><label class="fld"><span>BBM</span>${mi('bbm')}</label><label class="fld"><span>Tol</span>${mi('tol')}</label><label class="fld"><span>Parkir</span>${mi('park')}</label><label class="fld"><span>Uang makan driver</span>${mi('meal')}</label></div>
     <label class="fld"><span>Biaya lain</span>${mi('other')}</label>
-    <div class="rc-g2"><label class="fld"><span>Diskon</span>${mi('disc')}</label><label class="fld"><span>DP dibayar</span>${mi('dp')}</label></div></div>`;
+    <div class="rc-g2"><label class="fld"><span>Diskon</span>${mi('disc')}</label><label class="fld"><span>DP dibayar</span>${mi('dp')}</label></div>
+    <label class="fld"><span>Premi driver (Rp)</span>${mi('premi')}<small class="mute">Kosongkan jika tidak ada. Jika diisi, masuk total dan ikut tersalin ke WhatsApp.</small></label></div>`;
 }
 const CALC_FOOT={
   gen:()=>`<button class="btn" data-act="close-modal">Tutup</button><button class="btn primary dlg-main" data-act="calc-copy">${icon('check',16)} Salin hasil</button>`,
@@ -3969,7 +4098,7 @@ function openCalc(){
     body:`<div class="seg cmode" role="tablist" aria-label="Jenis kalkulator"><button type="button" role="tab" data-cm="gen">${icon('calc',16)} Umum</button><button type="button" role="tab" data-cm="rent">${icon('car',16)} Rental</button></div>${calcHtml()}${rcHtml()}`,
     footer:CALC_FOOT[mode](),
     onMount:d=>{
-      d.classList.add('sm');
+      d.classList.add('calc-dlg');
       d.addEventListener('click',ev=>{
         const k=ev.target.closest('[data-ck]');if(k){calcKey(k.dataset.ck);return;}
         const m=ev.target.closest('[data-cm]');if(m){calcMode(m.dataset.cm);return;}
@@ -3991,7 +4120,7 @@ document.addEventListener('keydown',ev=>{
 });
 actions['calc-open']=()=>openCalc();
 actions['rc-copy']=async()=>{const ok=await copyText(rcText());toast(ok?'Rincian disalin, siap ditempel ke WhatsApp.':'Gagal menyalin rincian.',ok?undefined:'bad');};
-actions['rc-book']=()=>{const sv=RC.svc,vid=RC.veh,pid=RC.pkg;closeModal();bookingForm(null,{service:sv,vehicleId:vid,packageId:pid});};
+actions['rc-book']=()=>{const sv=RC.svc,vid=RC.veh,pid=RC.pkg,pr=Number(RC.premi)||0;closeModal();bookingForm(null,{service:sv,vehicleId:vid,packageId:pid,premi:pr});};
 actions['calc-copy']=async()=>{if(CALC.err){toast('Belum ada hasil untuk disalin.','bad');return;}const ok=await copyText(CALC.cur);toast(ok?'Hasil disalin: '+calcFmt(CALC.cur):'Gagal menyalin hasil.',ok?undefined:'bad');};
 actions['inv-wa-chat']=d=>{
   const i=getInv(d.id),root=$('#isf');if(!i||!root)return;
