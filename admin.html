@@ -4028,12 +4028,12 @@ function rcCalc(){
   const L=[],n=k=>Math.max(0,Number(RC[k])||0);let title='';
   if(RC.svc==='paket'){
     const p=DB.packages.find(x=>x.id===RC.pkg),pax=Math.max(1,n('pax'));
-    if(p){title=p.name+' (Paket liburan)';L.push({l:'Paket '+p.name,d:`${rp(p.price)} × ${pax} orang`,v:(Number(p.price)||0)*pax});}
+    if(p){title=p.name+' (Paket liburan)';L.push({l:'Paket '+p.name,d:`${rp(p.price)} × ${pax} orang`,q:`${pax} orang`,v:(Number(p.price)||0)*pax});}
   }else{
     const v=DB.vehicles.find(x=>x.id===RC.veh),days=Math.max(1,n('days')),h=n('ot');
     if(v){const u=rcUnit(v,RC.svc);title=`${v.name} (${RC_SVC[RC.svc]})`;
-      L.push({l:'Sewa '+v.name,d:`${rp(u)} × ${days} hari`,v:u*days});
-      if(h>0&&Number(v.overtime)>0)L.push({l:'Overtime',d:`${rp(v.overtime)} × ${h} jam`,v:(Number(v.overtime)||0)*h});}
+      L.push({l:'Sewa '+v.name,d:`${rp(u)} × ${days} hari`,q:`${days} hari`,v:u*days});
+      if(h>0&&Number(v.overtime)>0)L.push({l:'Overtime',d:`${rp(v.overtime)} × ${h} jam`,q:`${h} jam`,v:(Number(v.overtime)||0)*h});}
   }
   [['bbm','BBM'],['tol','Tol'],['park','Parkir'],['meal','Uang makan driver'],['premi','Premi driver'],['other','Biaya lain']].forEach(x=>{if(n(x[0])>0)L.push({l:x[1],d:'',v:n(x[0])});});
   if(n('disc')>0)L.push({l:'Diskon',d:'',v:-n('disc'),dis:true});
@@ -4057,7 +4057,7 @@ function rcSvc(){
 }
 function rcText(){
   const r=rcCalc();let t=`*Estimasi biaya sewa*\n${r.title}\n`;
-  r.L.forEach(x=>{t+=`- ${x.l}: ${x.d?x.d+' = ':''}${x.v<0?'-':''}${rp(Math.abs(x.v))}\n`;});
+  r.L.forEach(x=>{const amt=(x.v<0?'-':'')+rp(Math.abs(x.v));t+=x.q?`- ${x.l} x ${x.q} = ${amt}\n`:`- ${x.l}: ${amt}\n`;});
   t+=`*Total: ${rp(r.total)}*`;
   if(r.dp>0)t+=`\nDP: ${rp(r.dp)}\n*Sisa pembayaran: ${rp(r.sisa)}*`;
   return t;
