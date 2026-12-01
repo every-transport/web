@@ -278,7 +278,7 @@ code{background:var(--primary-soft);padding:1px 6px;border-radius:calc(5px*var(-
   .ov.cf{align-items:center;padding:20px}
   .fld input,.fld select,.fld textarea{font-size:16px}
   .cc{min-height:64px;padding:4px}
-  .chip{height:6px;padding:0;font-size:0;border-radius:calc(3px*var(--rs,1))}
+  .chip{border-radius:calc(3px*var(--rs,1))}
   .brow{grid-template-columns:46px 1fr;gap:12px}
   .brow .bright{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}
   .grid2{grid-template-columns:1fr}
@@ -1265,6 +1265,58 @@ body{background-repeat:no-repeat;transition:background-color .3s var(--ease-s)}
   .cal .chip{padding:4px 4px;font-size:10.5px}
   .cal.sm .chip{padding:2px 3px;font-size:9.5px}
 }
+/* Perbaikan: kotak tanda tidak lagi terpotong, tulisan kelihatan */
+.cal .chip{height:auto;min-height:22px;max-height:none;flex:none;line-height:1.35;font-size:11px;box-sizing:border-box;text-transform:none}
+.cal .chip .ct{display:block;line-height:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal.sm .chip{min-height:0;line-height:1.3}
+@media (max-width:640px){
+  .cal .chip{height:auto;min-height:20px;font-size:10px;padding:3px 4px;border-radius:5px}
+  .cal .cc{min-height:84px}
+  .cal.sm .chip{min-height:0;font-size:9px;padding:2px 3px}
+}
+/* ===== Pilihan bagian Keuangan (gaya seperti Daftar | Kalender) ===== */
+.fsw{margin-top:16px}
+.seg.fseg{display:flex;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:5px;gap:4px;border-radius:calc(18px*var(--rs,1));box-shadow:inset 0 0 0 1px var(--line)}
+.seg.fseg::-webkit-scrollbar{display:none}
+.seg.fseg button{flex:1 0 auto;justify-content:center;gap:8px;white-space:nowrap;min-height:46px;padding:9px 18px;font-size:15px;border-radius:calc(14px*var(--rs,1))}
+.seg.fseg button svg{flex:none}
+.seg.fseg button.on{background:var(--surface);color:var(--primary);box-shadow:0 2px 8px -2px rgba(16,36,33,.25)}
+[data-mode=dark] .seg.fseg button.on{background:var(--primary);color:var(--on-primary)}
+@media (min-width:1101px){.seg.fseg{display:inline-flex;width:auto}}
+/* ===== Kalkulator ===== */
+.calc{display:grid;gap:12px}
+.calc-d{background:var(--bg);border:1px solid var(--line);border-radius:calc(16px*var(--rs,1));padding:12px 16px 14px;text-align:right;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden}
+.calc-e{color:var(--muted);font-size:14px;min-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.calc-e::-webkit-scrollbar{display:none}
+.calc-o{font-family:var(--display);font-size:38px;font-weight:800;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.calc-o.sm{font-size:30px}.calc-o.xs{font-size:23px}
+.calc-o.err{font-size:20px;color:var(--bad);font-family:var(--font);font-weight:700}
+.calc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ck{min-height:56px;border:1px solid var(--line);border-radius:calc(14px*var(--rs,1));background:var(--surface);color:var(--ink);font-size:21px;font-weight:700;display:grid;place-items:center;-webkit-appearance:none;appearance:none;touch-action:manipulation;transition:background-color .12s,transform .1s,box-shadow .12s}
+.ck:hover{background:var(--primary-soft)}
+.ck:active{transform:scale(.95)}
+.ck:focus-visible{outline:0;box-shadow:var(--ring)}
+.ck.fn{background:var(--bg);color:var(--muted);font-size:18px}
+.ck.op{background:var(--primary-soft);color:var(--primary);font-size:24px}
+.ck.eq{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-size:24px}
+.ck.eq:hover{filter:brightness(1.08);background:var(--primary)}
+@media (max-width:420px){.ck{min-height:52px}.calc-o{font-size:34px}}
+/* ===== Kalkulator rental ===== */
+.seg.cmode{display:flex;width:100%;margin-bottom:12px}
+.seg.cmode button{flex:1;justify-content:center;min-height:42px}
+.rcalc .calc-d{min-height:84px;position:sticky;top:-4px;z-index:3;box-shadow:0 8px 14px -10px rgba(0,0,0,.35)}
+.rc-lines{margin:6px 0 16px}
+.rc-l{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.rc-l span{min-width:0}
+.rc-l small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
+.rc-l b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rc-l.dis b{color:var(--ok)}
+.rc-l.tot{border-bottom:0;font-size:15px}.rc-l.tot b{color:var(--primary)}
+.rc-h{margin:4px 0 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.rc-g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.rc-step{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px}
+.rc-step input{text-align:center;font-weight:700;font-size:18px}
+.rcalc .fld{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -1322,6 +1374,8 @@ const IC={
   layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
   heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
   dashboard:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
+  reset:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3"/><path d="M21 9h-5a2 2 0 0 0 0 4h5z"/>',
   tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
@@ -1543,7 +1597,7 @@ function invDefaults(){
     terms:'Pembayaran paling lambat pada tanggal jatuh tempo. Mohon cantumkan nomor invoice pada berita transfer dan kirim bukti pembayaran lewat WhatsApp.',signer:''};
 }
 function defaultSettings(){
-  return{brand:'RentalKu',tagline:'Rental & Charter',icon:'car',primary:'#0f766e',bg:'#eef2f0',
+  return{fleetFrom:'',brand:'RentalKu',tagline:'Rental & Charter',icon:'car',primary:'#0f766e',bg:'#eef2f0',
     company:'RentalKu Transport',phone:'0812-0000-0000',address:'Jl. Raya Contoh No. 12, Bekasi',
     priceNote:'Harga belum termasuk BBM, tol, parkir, dan uang makan driver. Overtime dihitung per jam di atas 12 jam pemakaian. Harga dapat berubah pada musim liburan.',
     notif:{enabled:true,sound:true,leads:['d1','h3','now']},
@@ -2085,7 +2139,7 @@ function cssHex(name){
 function uiTouch(path){if(/^(primary|bg)$|^ui\.(c\.|radius|font)/.test(path))DB.settings.ui.theme='custom';}
 const LB={
   sizes:[12,8,6,4,3],lab:{12:'Penuh',8:'⅔',6:'½',4:'⅓',3:'¼'},
-  names:{hero:'Banner utama',top:'Judul halaman',tabs:'Tab',toolbar:'Pencarian',note:'Catatan',stat:'Statistik',card:'Kartu'},
+  names:{fsw:'Pilihan bagian',hero:'Banner utama',top:'Judul halaman',tabs:'Tab',toolbar:'Pencarian',note:'Catatan',stat:'Statistik',card:'Kartu'},
   cfg(v){const P=DB.settings.ui.pages;if(!P[v])P[v]={order:[],hide:[],span:{}};const c=P[v];c.order=c.order||[];c.hide=c.hide||[];c.span=c.span||{};return c;},
   touched(v){const c=DB.settings.ui.pages[v];return !!c&&((c.order||[]).length>0||(c.hide||[]).length>0||Object.keys(c.span||{}).length>0);},
   isCont(e){return e.matches('.cols,.sgrid,.vgrid,.stats')||(e.tagName==='DIV'&&!e.className&&/display:\s*grid/.test(e.getAttribute('style')||''));},
@@ -2148,14 +2202,14 @@ const LB={
     const t=ids[i];ids[i]=ids[j];ids[j]=t;c.order=ids;save();render();
   }
 };
-const state={sSec:'',sxo:{},view:'dashboard',jTab:'upcoming',jView:'list',q:'',calMonth:firstOfMonth(new Date()),hTab:'armada',fMonth:firstOfMonth(new Date()),fType:'all',fq:'',fPanel:'',_pa:false};
+const state={sSec:'',sxo:{},view:'dashboard',jTab:'upcoming',jView:'list',q:'',calMonth:firstOfMonth(new Date()),hTab:'armada',fMonth:firstOfMonth(new Date()),fType:'all',fq:'',fPanel:'',fSec:'stat',_pa:false};
 const unreadCount=()=>DB.notifLog.filter(n=>!n.read).length;
 const bellBtn=()=>{const u=unreadCount();return `<button class="iconbtn" data-act="bell" aria-label="Notifikasi">${icon('bell',20)}<span class="bell-badge" ${u?'':'hidden'}>${u}</span></button>`;};
 function updateBadge(){const u=unreadCount();$$('.bell-badge').forEach(el=>{el.textContent=u;el.hidden=!u;});}
 const head=(title,sub,actions)=>{const k=PGK[title];if(k){title=esc(TX('pg_'+k+'_t'));sub=esc(TX('pg_'+k+'_s'));}return `<div class="top"><div><h1>${title}</h1><p>${sub||''}</p></div><div class="top-actions">${actions||''}</div></div>`;};
 const SUN='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const MOON='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-const tbar=()=>{const d=document.documentElement.dataset.mode==='dark';return `<div class="tbar"><button class="tb ic" data-act="theme-toggle" aria-label="${d?'Ganti ke tema terang':'Ganti ke tema gelap'}" title="${d?'Tema terang':'Tema gelap'}">${d?SUN:MOON}</button><button class="tb ic tb-lay${state.edit?' on':''}" data-act="lb-edit" aria-label="Edit tata letak" title="Edit tata letak">${icon('layout',17)}</button>${bellBtn().replace('class="iconbtn"','class="tb ic"')}<button class="tb ic" data-act="logout" aria-label="Keluar" title="Keluar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button></div>`;};
+const tbar=()=>{const d=document.documentElement.dataset.mode==='dark';return `<div class="tbar"><button class="tb ic" data-act="calc-open" aria-label="Kalkulator" title="Kalkulator">${icon('calc',17)}</button><button class="tb ic" data-act="theme-toggle" aria-label="${d?'Ganti ke tema terang':'Ganti ke tema gelap'}" title="${d?'Tema terang':'Tema gelap'}">${d?SUN:MOON}</button><button class="tb ic tb-lay${state.edit?' on':''}" data-act="lb-edit" aria-label="Edit tata letak" title="Edit tata letak">${icon('layout',17)}</button>${bellBtn().replace('class="iconbtn"','class="tb ic"')}<button class="tb ic" data-act="logout" aria-label="Keluar" title="Keluar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button></div>`;};
 
 function fOpen(k){state.fPanel=k;state._pa=true;render();state._pa=false;}
 function fClose(){
@@ -2232,7 +2286,10 @@ function chart6(){
 }
 /* ---------- Statistik armada & jam ---------- */
 const FLEET=[['Innova Reborn',/innova/i],['Xenia',/xenia/i]];
-function fleetStats(a,z){
+function fFrom(){const f=DB&&DB.settings&&DB.settings.fleetFrom;return f?pd(f):null;}
+function fFloor(a){const f=fFrom();return f&&f>a?f:a;}
+function fleetStats(a,z,raw){
+  if(!raw)a=fFloor(a);
   return FLEET.map(f=>{
     const vs=DB.vehicles.filter(v=>f[1].test(v.name)),ids=vs.map(v=>v.id);let inc=0,out=0;
     DB.transactions.forEach(t=>{const b=getB(t.bookingId),d=pd(t.date);if(!b||t.hold||b.status==='batal'||!ids.includes(b.vehicleId)||!(d>=a&&d<z))return;const m=Number(t.amount)||0;if(t.type==='in')inc+=m;else out+=m;});
@@ -2240,9 +2297,9 @@ function fleetStats(a,z){
     const sch={terjadwal:0,berjalan:0,selesai:0};tr.forEach(b=>{sch[eff(b)]++;});return{name:f[0],v:vs[0],inc:inc,out:out,net:inc-out,trips:tr.length,days:tr.reduce((s,b)=>s+daysOf(b),0),sch:sch};
   });
 }
-function statMonths(n){
+function statMonths(n,raw){
   const now=new Date(),r=[];
-  for(let i=n-1;i>=0;i--){const a=new Date(now.getFullYear(),now.getMonth()-i,1),z=new Date(a.getFullYear(),a.getMonth()+1,1);r.push({a:a,l:MON[a.getMonth()]+' '+a.getFullYear(),f:fleetStats(a,z),tin:sumT('in',a,z),tout:sumT('out',a,z)});}
+  for(let i=n-1;i>=0;i--){const a=new Date(now.getFullYear(),now.getMonth()-i,1),z=new Date(a.getFullYear(),a.getMonth()+1,1);r.push({a:a,l:MON[a.getMonth()]+' '+a.getFullYear(),f:fleetStats(a,z,raw),tin:sumT('in',raw?a:fFloor(a),z),tout:sumT('out',raw?a:fFloor(a),z)});}
   return r;
 }
 function fleetSched(a,z){
@@ -2263,18 +2320,19 @@ function chartFleet(M){
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Grafik pendapatan Innova Reborn dan Xenia 6 bulan terakhir">${g}</svg><div class="legend" style="margin-top:6px"><span><i style="background:var(--primary)"></i>Innova Reborn</span><span><i style="background:var(--amber)"></i>Xenia</span></div>`;
 }
 function fleetCard(){
-  const now=new Date(),a=firstOfMonth(now),z=new Date(now.getFullYear(),now.getMonth()+1,1),F=fleetStats(a,z),M=statMonths(6),A=new Date(2000,0,1),Z=new Date(2100,0,1),allIn=sumT('in',A,Z),allNet=allIn-sumT('out',A,Z);
+  const now=new Date(),a=firstOfMonth(now),z=new Date(now.getFullYear(),now.getMonth()+1,1),F=fleetStats(a,z),M=statMonths(6),A=fFloor(new Date(2000,0,1)),Z=new Date(2100,0,1),allIn=sumT('in',A,Z),allNet=allIn-sumT('out',A,Z);
   const sm=f=>M.reduce((t,m)=>t+f(m),0),cls=n=>n<0?'neg':'pos';
   const box=x=>`<div class="stat"><div class="lbl">${icon('car',15)} ${esc(x.name)}${x.v?', '+esc(x.v.plate||'-'):''}</div><div class="val">${rp(x.inc)}</div><small class="mute">Bersih <b class="${cls(x.net)}">${rp(x.net)}</b>, ${x.trips} sewa, ${x.days} hari</small><div class="mute" style="font-size:12.5px;margin-top:3px">${x.sch.selesai} selesai, ${x.sch.berjalan} berjalan, ${x.sch.terjadwal} akan mulai</div></div>`;
   const row=m=>`<tr><td>${m.l}</td><td>${rp(m.f[0].inc)}</td><td>${rp(m.f[1].inc)}</td><td>${rp(m.tin)}</td><td>${rp(m.tout)}</td><td class="${cls(m.tin-m.tout)}">${rp(m.tin-m.tout)}</td></tr>`;
-  return `<div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('car',18)} Statistik pendapatan Innova Reborn dan Xenia</h3><div class="top-actions"><button class="btn sm" data-act="inc-print">${icon('download',15)} Cetak PDF / Excel</button></div></div>
+  return `<div class="card" style="margin-top:16px"><div class="card-h wrapx"><h3>${icon('car',18)} Statistik pendapatan Innova Reborn dan Xenia</h3><div class="top-actions"><button class="btn sm" data-act="fleet-reset">${icon('reset',15)} Reset statistik</button><button class="btn sm" data-act="inc-print">${icon('download',15)} Cetak PDF / Excel</button></div></div>
   <div class="card-b"><p class="mute" style="font-size:13px;margin:4px 0 0">Pendapatan bulan ${MONTHS[now.getMonth()]} per armada, dihitung dari transaksi yang tertaut ke jadwal.</p>
+  ${fFrom()?`<p class="mute" style="font-size:13px;margin:8px 0 0">Statistik dihitung ulang sejak ${fDate(fFrom())}. Data lama tidak dihapus. <button class="btn sm" style="margin-left:4px" data-act="fleet-unreset">Batalkan reset</button></p>`:''}
   <div class="stats">${F.map(box).join('')}
     <div class="stat"><div class="lbl">${icon('wallet',15)} Total semua pendapatan</div><div class="val">${rp(allIn)}</div><small class="mute">Seluruh pemasukan tercatat</small></div>
     <div class="stat"><div class="lbl">${icon('bolt',15)} Pendapatan bersih</div><div class="val ${cls(allNet)}">${rp(allNet)}</div><small class="mute">Pemasukan dikurangi pengeluaran</small></div></div>
   ${chartFleet(M)}
   <div class="tscroll"><table class="ftab"><thead><tr><th>Bulan</th><th>Innova Reborn</th><th>Xenia</th><th>Total pendapatan</th><th>Pengeluaran</th><th>Pendapatan bersih</th></tr></thead><tbody>${M.slice().reverse().map(row).join('')}</tbody>
-  <tfoot><tr><td>Total 6 bulan</td><td>${rp(sm(m=>m.f[0].inc))}</td><td>${rp(sm(m=>m.f[1].inc))}</td><td>${rp(sm(m=>m.tin))}</td><td>${rp(sm(m=>m.tout))}</td><td class="${cls(sm(m=>m.tin-m.tout))}">${rp(sm(m=>m.tin-m.tout))}</td></tr></tfoot></table></div>${schedHtml(a,z,now)}</div></div>`;
+  <tfoot><tr><td>Total 6 bulan</td><td>${rp(sm(m=>m.f[0].inc))}</td><td>${rp(sm(m=>m.f[1].inc))}</td><td>${rp(sm(m=>m.tin))}</td><td>${rp(sm(m=>m.tout))}</td><td class="${cls(sm(m=>m.tin-m.tout))}">${rp(sm(m=>m.tin-m.tout))}</td></tr></tfoot></table></div>${schedHtml(fFloor(a),z,now)}</div></div>`;
 }
 const ZONA={'Asia/Jakarta':'WIB','Asia/Pontianak':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'};
 
@@ -2407,12 +2465,14 @@ function vKeuangan(){
       <div class="search" style="max-width:none;margin:6px 0 8px">${icon('search',17)}<input id="fq" type="search" placeholder="Cari kategori, catatan, pelanggan..." value="${esc(state.fq)}" aria-label="Cari transaksi"></div>
       ${lim.length?lim.map(trow).join(''):empty('wallet','Belum ada transaksi pada bulan ini.',`<button class="btn primary sm" data-act="new-tx" data-type="out">${icon('plus',15)} Catat transaksi</button>`)}
       ${inl&&rows.length>6?`<button class="btn sm block" style="margin-top:10px" data-act="tall">${state.tAll?'Tampilkan lebih sedikit':'Lihat semua ('+rows.length+')'}</button>`:''}</div></div>`;};
+  const dueCard=()=>`<div class="card" style="margin-top:16px"><div class="card-h"><h3>Sisa tagihan pelanggan</h3></div><div class="card-b"><div class="blist">${unpaid.length?unpaid.map(x=>`<div class="mini-tx" style="cursor:pointer" data-act="view-booking" data-id="${x.id}"><span>${esc(x.customer)}<br><small class="mute">${fDate(pd(x.start))}</small></span><b class="neg">${rp(x.total-paid(x))}</b></div>`).join(''):'<p class="mute" style="padding:8px 0">Semua jadwal sudah lunas.</p>'}</div></div></div>`;
+  const fSwitch=()=>{const cur=['stat','inv','hist','due'].includes(state.fSec)?state.fSec:'stat';return `<div class="fsw"><div class="seg fseg" role="tablist" aria-label="Bagian keuangan">${[['stat','car','Statistik armada'],['inv','list','Invoice'],['hist','wallet','Riwayat transaksi'],['due','alert','Sisa tagihan pelanggan']].map(x=>`<button type="button" role="tab" aria-selected="${cur===x[0]}" class="${cur===x[0]?'on':''}" data-act="fsec" data-v="${x[0]}">${icon(x[1],18)}<span>${x[2]}</span></button>`).join('')}</div></div>`;};
   const fPanel=()=>{const st=state.fPanel==='stat',t=st?'Statistik armada':'Riwayat transaksi';
     return `<div class="sp-back${state._pa?' in':''}" data-act="f-close"></div><aside class="sp-panel${state._pa?' in':''}" role="dialog" aria-modal="true" aria-label="${t}"><div class="sp-head"><h2>${icon(st?'car':'list',20)} ${t}</h2><button class="iconbtn" data-act="f-close" aria-label="Tutup">${icon('x',20)}</button></div><div class="sp-body">${st?fleetCard():txCard()}</div></aside>`;};
   return head('Keuangan','Catat pemasukan dan pengeluaran seperti BBM, tol, uang cuci, dan lainnya. Dana sewa Rental + driver tidak dihitung sebagai pemasukan.',
     `<button class="btn" data-act="inv-new">${icon('plus',16)} Invoice</button><button class="btn" data-act="inc-print">${icon('download',16)} Cetak PDF / Excel</button><button class="btn" data-act="new-tx" data-type="in">${icon('plus',16)} Pemasukan</button><button class="btn primary" data-act="new-tx" data-type="out">${icon('plus',16)} Pengeluaran</button>`)+
   `<div class="toolbar"><div class="mnav"><button class="iconbtn" data-act="f-prev" aria-label="Bulan sebelumnya">${icon('chevL')}</button><b>${MONTHS[a.getMonth()]} ${a.getFullYear()}</b><button class="iconbtn" data-act="f-next" aria-label="Bulan berikutnya">${icon('chevR')}</button></div></div>
-  <div class="card" style="margin-top:16px"><div class="card-h wrapx"><h3>Ringkasan bulan ini</h3><div class="tgl-grp"><button class="tgl ${state.fPanel==='stat'?'on':''}" data-act="f-stat" aria-haspopup="dialog">${icon('car',17)}<span>Statistik armada</span>${icon('chevR',16)}</button></div></div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><h3>Ringkasan bulan ini</h3></div>
   <div class="card-b">
   <div class="stats s3" style="margin-top:0">
     <div class="stat"><div class="lbl">Pemasukan</div><div class="val pos">${rp(inc)}</div></div>
@@ -2420,12 +2480,11 @@ function vKeuangan(){
     <div class="stat"><div class="lbl">Pendapatan bersih</div><div class="val ${inc-exp<0?'neg':''}">${rp(inc-exp)}</div></div></div>
   </div></div>
   ${state.fPanel?fPanel():''}
-  ${invCard()}
-  ${txCard(true)}
-  <div class="card" style="margin-top:16px"><div class="card-h"><h3>Sisa tagihan pelanggan</h3></div><div class="card-b"><div class="blist">${unpaid.length?unpaid.map(x=>`<div class="mini-tx" style="cursor:pointer" data-act="view-booking" data-id="${x.id}"><span>${esc(x.customer)}<br><small class="mute">${fDate(pd(x.start))}</small></span><b class="neg">${rp(x.total-paid(x))}</b></div>`).join(''):'<p class="mute" style="padding:8px 0">Semua jadwal sudah lunas.</p>'}
+  ${fSwitch()}
+  ${state.fSec==='inv'?invCard():state.fSec==='hist'?txCard(true):state.fSec==='due'?dueCard():fleetCard()}
   <div style="display:grid;gap:16px;margin-top:16px">
       <div class="card"><div class="card-h"><h3>Pengeluaran per kategori</h3></div><div class="card-b">${catBars(list,'out')}</div></div>
-      <div class="card"><div class="card-h"><h3>Premi driver</h3></div><div class="card-b">${dr.length?`<p class="mute" style="font-size:13px;margin:4px 0 8px">Terbayar ${rp(dr.reduce((t,x)=>t+(drvOk(x)?x.premi:0),0))}, belum dibayar ${rp(dr.reduce((t,x)=>t+(drvOk(x)?0:x.premi),0))}</p>`:''}<div class="blist">${dr.length?dr.map(x=>`<div class="mini-tx" style="cursor:pointer" data-act="view-booking" data-id="${x.id}"><span>${esc(x.driver)}<br><small class="mute">${fDate(pd(x.start))}, ${esc(x.code)}</small></span><span style="text-align:right"><b>${rp(x.premi)}</b><br>${drvPill(x)}</span></div>`).join(''):'<p class="mute" style="padding:8px 0">Belum ada premi driver bulan ini.</p>'}</div></div></div></div></div></div>
+      <div class="card"><div class="card-h"><h3>Premi driver</h3></div><div class="card-b">${dr.length?`<p class="mute" style="font-size:13px;margin:4px 0 8px">Terbayar ${rp(dr.reduce((t,x)=>t+(drvOk(x)?x.premi:0),0))}, belum dibayar ${rp(dr.reduce((t,x)=>t+(drvOk(x)?0:x.premi),0))}</p>`:''}<div class="blist">${dr.length?dr.map(x=>`<div class="mini-tx" style="cursor:pointer" data-act="view-booking" data-id="${x.id}"><span>${esc(x.driver)}<br><small class="mute">${fDate(pd(x.start))}, ${esc(x.code)}</small></span><span style="text-align:right"><b>${rp(x.premi)}</b><br>${drvPill(x)}</span></div>`).join(''):'<p class="mute" style="padding:8px 0">Belum ada premi driver bulan ini.</p>'}</div></div></div>
   </div>`;
 }
 
@@ -2723,6 +2782,7 @@ async function saveBooking(id){
   }
   save();closeModal();render();toast(edit?'Booking diperbarui.':'Booking tersimpan.');
   viewBooking(b.id);
+  if(!edit)setTimeout(()=>addToGcal(b),300);
 }
 
 /* ---------- Detail booking ---------- */
@@ -2752,7 +2812,7 @@ function viewBooking(id){
       <button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-back="1">${icon('arrowUp',15)} Catat pengeluaran</button>
       ${isDrvSvc(b)?`<button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-cat="BBM" data-back="1">${icon('arrowUp',15)} Catat BBM</button><button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-cat="Tol" data-back="1">${icon('arrowUp',15)} Catat tol</button>`:''}
       <button class="btn" data-act="inv-for-booking" data-id="${b.id}">${icon('list',15)} ${invOf(b.id)?'Lihat invoice':'Buat invoice'}</button>
-      <button class="btn" data-act="ics-one" data-id="${b.id}">${icon('download',15)} Google Calendar</button>
+      <button class="btn" data-act="gcal-one" data-id="${b.id}">${icon('calendar',15)} Catat ke Google Calendar</button>
       ${b.phone?`<a class="btn" href="https://wa.me/${normPhone(b.phone)}?text=${encodeURIComponent(bookingText(b))}" target="_blank" rel="noopener">${icon('phone',15)} Kirim WhatsApp</a>`:''}
       ${b.driver&&b.premi>0?`<button class="btn" data-act="drv-pay" data-id="${b.id}">${icon('check',15)} ${drvOk(b)?'Batalkan premi terbayar':'Tandai premi terbayar'}</button>`:''}
     </div>
@@ -2847,6 +2907,16 @@ function gcalUrl(b){
   const p=new URLSearchParams({action:'TEMPLATE',text:gcalTitle(b),dates:`${f(b.start)}/${f(b.end)}`,details:gcalDesc(b),location:b.pickup||'',ctz:TZ});
   return 'https://calendar.google.com/calendar/render?'+p.toString();
 }
+async function addToGcal(b,skipAsk){
+  if(!skipAsk){
+    const ok=await ask('Catat ke Google Calendar?','Jadwal '+b.customer+' akan dibuka di Google Calendar. Tekan Simpan di sana untuk mencatatnya.','Buka Google Calendar');
+    if(!ok)return;
+  }
+  const url=gcalUrl(b);
+  const w=window.open(url,'_blank');
+  if(!w){location.href=url;return;}
+  b.gcalId='dibuka';save();
+}
 function icsFor(list){
   const f=s=>String(s).replace(/[-:]/g,'')+'00',ie=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
   const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
@@ -2866,7 +2936,7 @@ function reportData(){
   const tx=DB.transactions.filter(t=>{const d=pd(t.date);return d>=a&&d<z&&!t.hold;}).sort((x,y)=>pd(x.date)-pd(y.date));
   const bk=DB.bookings.filter(x=>x.status!=='batal'&&pd(x.start)>=a&&pd(x.start)<z).sort((x,y)=>pd(x.start)-pd(y.start));
   const dr=drvRows(a,z),dt=sum(dr,x=>x.premi),dp=sum(dr,x=>drvOk(x)?x.premi:0);
-  const I=sum(tx.filter(t=>t.type==='in'),t=>t.amount),O=sum(tx.filter(t=>t.type==='out'),t=>t.amount),F=fleetStats(a,z),fl=F.map(x=>[x.name,x.trips,x.days,x.inc,x.out,x.net]),oi=I-sum(F,x=>x.inc),oo=O-sum(F,x=>x.out);
+  const I=sum(tx.filter(t=>t.type==='in'),t=>t.amount),O=sum(tx.filter(t=>t.type==='out'),t=>t.amount),F=fleetStats(a,z,true),fl=F.map(x=>[x.name,x.trips,x.days,x.inc,x.out,x.net]),oi=I-sum(F,x=>x.inc),oo=O-sum(F,x=>x.out);
   fl.push(['Armada lain dan umum',bk.length-sum(F,x=>x.trips),sum(bk,x=>daysOf(x))-sum(F,x=>x.days),oi,oo,oi-oo]);
   const m6=monthRows(6);
   return{fl:fl,m6:m6,co:st.company,addr:st.address,tel:st.phone,per:MONTHS[a.getMonth()]+' '+a.getFullYear(),file:`laporan-${a.getFullYear()}-${pad(a.getMonth()+1)}`,
@@ -2875,10 +2945,10 @@ function reportData(){
     bk:bk.map(x=>{const v=vehicle(x.vehicleId),p=paid(x);return[x.code,x.customer,SERVICE[x.service],v?v.name:'-',fDate(pd(x.start)),x.total,p,Math.max(0,x.total-p)];}),
     dr:dr.map(x=>[x.driver,x.code,fDate(pd(x.start)),x.customer,x.premi,drvOk(x)?'Terbayar':'Belum dibayar'])};
 }
-function monthRows(n){return statMonths(n).map(m=>[m.l,m.f[0].inc,m.f[1].inc,m.tin-m.f[0].inc-m.f[1].inc,m.tin,m.tout,m.tin-m.tout]);}
+function monthRows(n){return statMonths(n,true).map(m=>[m.l,m.f[0].inc,m.f[1].inc,m.tin-m.f[0].inc-m.f[1].inc,m.tin,m.tout,m.tin-m.tout]);}
 function incomeData(n){
   const now=new Date(),a=new Date(now.getFullYear(),now.getMonth()-(n-1),1),z=new Date(now.getFullYear(),now.getMonth()+1,1),st=DB.settings,sum=(l,f)=>l.reduce((t,x)=>t+(Number(f(x))||0),0);
-  const bk=DB.bookings.filter(x=>x.status!=='batal'&&pd(x.start)>=a&&pd(x.start)<z),F=fleetStats(a,z),I=sumT('in',a,z),O=sumT('out',a,z),oi=I-sum(F,x=>x.inc),oo=O-sum(F,x=>x.out);
+  const bk=DB.bookings.filter(x=>x.status!=='batal'&&pd(x.start)>=a&&pd(x.start)<z),F=fleetStats(a,z,true),I=sumT('in',a,z),O=sumT('out',a,z),oi=I-sum(F,x=>x.inc),oo=O-sum(F,x=>x.out);
   const fl=F.map(x=>[x.name,x.trips,x.days,x.inc,x.out,x.net]);
   fl.push(['Armada lain dan umum',bk.length-sum(F,x=>x.trips),sum(bk,x=>daysOf(x))-sum(F,x=>x.days),oi,oo,oi-oo]);
   return{co:st.company,addr:st.address,tel:st.phone,per:n>1?MON[a.getMonth()]+' '+a.getFullYear()+' - '+MON[now.getMonth()]+' '+now.getFullYear():MONTHS[a.getMonth()]+' '+a.getFullYear(),inc:I,exp:O,fl:fl,sc:fleetSched(a,z),m6:monthRows(n),file:`pendapatan-${now.getFullYear()}-${pad(now.getMonth()+1)}-${n}bln`};
@@ -3148,6 +3218,7 @@ const actions={
     try{if(d.fmt==='pdf')rptPdf(only);else await rptXlsx(only);}catch(e){toast('Gagal membuat '+(d.fmt==='pdf'?'PDF':'Excel')+': '+e.message,'bad');}},
   'rpt-pdf':()=>{try{rptPdf();}catch(e){toast('Gagal membuat PDF: '+e.message,'bad');}},
   'rpt-xlsx':async()=>{try{await rptXlsx();}catch(e){toast('Gagal membuat Excel: '+e.message,'bad');}},
+  'gcal-one':d=>{const b=getB(d.id);if(b)addToGcal(b,true);},
   'ics-one':d=>{const b=getB(d.id);if(b)download(`${b.code}.ics`,icsFor([b]),'text/calendar');},
   'ics-all':()=>{const l=DB.bookings.filter(b=>b.status==='aktif');if(!l.length){toast('Belum ada jadwal aktif.','bad');return;}download('jadwal-rental.ics',icsFor(l),'text/calendar');},
   'sync-connect':async(d,el)=>{
@@ -3746,9 +3817,182 @@ actions['inv-pay']=d=>{const i=getInv(d.id);if(!i)return;const c=invCalc(i);txFo
 actions['inv-void']=async d=>{const i=getInv(d.id);if(!i)return;if(!await ask('Batalkan invoice?',`Invoice ${i.no} ditandai dibatalkan dan tidak dihitung sebagai tagihan. Nomornya tetap tersimpan.`,'Batalkan',true))return;i.status='batal';save();render();viewInvoice(i.id);toast('Invoice dibatalkan.');};
 actions['inv-restore']=d=>{const i=getInv(d.id);if(!i)return;if(invOf(i.bookingId)){toast('Jadwal ini sudah punya invoice aktif lain.','bad');return;}i.status='aktif';save();render();viewInvoice(i.id);toast('Invoice diaktifkan lagi.');};
 actions['inv-del']=async d=>{const i=getInv(d.id);if(!i)return;if(!await ask('Hapus invoice?',`Invoice ${i.no} dihapus permanen. Catatan pembayaran di jadwal tidak ikut terhapus.`,'Hapus',true))return;DB.invoices=DB.invoices.filter(x=>x.id!==i.id);save();closeModal();render();toast('Invoice dihapus.');};
+actions['fsec']=d=>{state.fSec=d.v;render();const b=document.querySelector('.fseg button.on');if(b&&b.parentElement){const w=b.parentElement;w.scrollLeft=b.offsetLeft-(w.clientWidth-b.offsetWidth)/2;}};
+actions['fleet-reset']=async()=>{if(!await ask('Reset statistik armada?','Angka statistik Innova Reborn dan Xenia dihitung ulang mulai hari ini. Data jadwal, transaksi, dan invoice tidak dihapus, dan reset bisa dibatalkan kapan saja.','Reset'))return;DB.settings.fleetFrom=toD(new Date());save();render();toast('Statistik armada direset.');};
+actions['fleet-unreset']=()=>{DB.settings.fleetFrom='';save();render();toast('Reset dibatalkan, semua data tampil lagi.');};
 actions['itab']=d=>{state.iTab=d.v;state.iAll=false;render();};
 actions['tall']=()=>{state.tAll=!state.tAll;render();};
 actions['iall']=()=>{state.iAll=!state.iAll;render();};
+
+/* ---------- Kalkulator ---------- */
+const CALC={tok:[],cur:'0',done:false,err:'',hist:''};
+const CALC_SYM={'+':'+','-':'−','*':'×','/':'÷'};
+function calcNumStr(n){let t=String(n);if(/e/i.test(t))t=n.toFixed(10).replace(/\.?0+$/,'')||'0';return t;}
+function calcFmt(c){const neg=c[0]==='-',b=neg?c.slice(1):c,p=b.split('.');return (neg?'-':'')+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(p.length>1?','+p[1]:'');}
+function calcEval(t){
+  const v=[t[0]],lo=[];
+  for(let i=1;i<t.length;i+=2){const op=t[i],n=t[i+1];
+    if(op==='*'||op==='/'){if(op==='/'&&n===0)return null;const x=v.pop();v.push(op==='*'?x*n:x/n);}
+    else{lo.push(op);v.push(n);}}
+  let r=v[0];lo.forEach((op,i)=>{r=op==='+'?r+v[i+1]:r-v[i+1];});
+  return Number(r.toPrecision(12));
+}
+function calcUpdate(){
+  const o=$('#calc-out'),e=$('#calc-expr');if(!o||!e)return;
+  const out=CALC.err||calcFmt(CALC.cur);
+  o.textContent=out;o.classList.toggle('err',!!CALC.err);o.classList.toggle('sm',out.length>12);o.classList.toggle('xs',out.length>16);
+  e.textContent=CALC.done?CALC.hist:CALC.tok.map(t=>typeof t==='number'?calcFmt(calcNumStr(t)):CALC_SYM[t]).join(' ');
+}
+function calcReset(){CALC.tok=[];CALC.cur='0';CALC.done=false;CALC.err='';CALC.hist='';}
+function calcKey(k){
+  const C=CALC;
+  if(C.err&&k!=='clear'){calcReset();}
+  if(/^\d$/.test(k)){
+    if(C.done){C.tok=[];C.cur='';C.done=false;C.hist='';}
+    if(C.cur==='0'||C.cur==='')C.cur=k;else if(C.cur.replace(/[-.]/g,'').length<15)C.cur+=k;
+  }else if(k===','){
+    if(C.done){C.tok=[];C.cur='0';C.done=false;C.hist='';}
+    if(C.cur==='')C.cur='0';
+    if(!C.cur.includes('.'))C.cur+='.';
+  }else if('+-*/'.includes(k)){
+    if(C.done){C.done=false;C.tok=[];C.hist='';}
+    if(C.cur!==''){C.tok.push(Number(C.cur));C.tok.push(k);C.cur='';}
+    else if(C.tok.length)C.tok[C.tok.length-1]=k;
+  }else if(k==='='){
+    if(C.done)return;
+    const t=C.tok.slice();if(C.cur!=='')t.push(Number(C.cur));else if(t.length)t.pop();
+    if(!t.length)return;
+    const exp=t.map(x=>typeof x==='number'?calcFmt(calcNumStr(x)):CALC_SYM[x]).join(' ')+' =';
+    const r=calcEval(t);
+    if(r===null){calcReset();C.err='Tidak bisa dibagi nol';}
+    else if(!isFinite(r)||Math.abs(r)>=1e15){calcReset();C.err='Hasil terlalu besar';}
+    else{C.cur=Math.abs(r)<1e-9?'0':calcNumStr(r);C.tok=[];C.done=true;C.hist=exp;}
+  }else if(k==='clear'){calcReset();}
+  else if(k==='back'){
+    if(C.done){calcReset();}
+    else if(C.cur!==''){C.cur=C.cur.slice(0,-1);if(C.cur===''||C.cur==='-')C.cur=C.tok.length?'':'0';}
+    else if(C.tok.length){C.tok.pop();const n=C.tok.pop();C.cur=calcNumStr(n);}
+  }else if(k==='pct'){
+    if(C.cur!==''){C.cur=calcNumStr(Number((Number(C.cur)/100).toPrecision(12)));C.done=false;}
+  }else if(k==='neg'){
+    if(C.cur!==''&&C.cur!=='0')C.cur=C.cur[0]==='-'?C.cur.slice(1):'-'+C.cur;
+  }
+  calcUpdate();
+}
+function calcHtml(){
+  const keys=[['AC','fn','clear','Hapus semua'],['⌫','fn','back','Hapus satu angka'],['%','fn','pct','Persen'],['÷','op','/','Bagi'],
+    ['7','','7'],['8','','8'],['9','','9'],['×','op','*','Kali'],
+    ['4','','4'],['5','','5'],['6','','6'],['−','op','-','Kurang'],
+    ['1','','1'],['2','','2'],['3','','3'],['+','op','+','Tambah'],
+    ['±','fn','neg','Ubah plus minus'],['0','','0'],[',','',',','Koma desimal'],['=','eq','=','Hitung']];
+  return `<div id="calc" class="calc"><div class="calc-d" aria-live="polite"><div id="calc-expr" class="calc-e"></div><div id="calc-out" class="calc-o">0</div></div><div class="calc-g">${keys.map(k=>`<button type="button" class="ck ${k[1]}" data-ck="${k[2]}"${k[3]?` aria-label="${k[3]}" title="${k[3]}"`:''}>${k[0]}</button>`).join('')}</div></div>`;
+}
+/* ---- Kalkulator rental ---- */
+const RC={};
+const RC_SVC={self:'Lepas kunci',driver:'Rental + driver',out:'Charter luar kota',paket:'Paket liburan'};
+const rcUnit=(v,svc)=>Number(svc==='self'?v.priceSelf:svc==='out'?v.priceOut:v.priceDriver)||0;
+const rcVeh=svc=>DB.vehicles.filter(v=>v.status==='aktif'&&rcUnit(v,svc)>0);
+function rcInit(){
+  Object.assign(RC,{svc:'driver',veh:'',pkg:(DB.packages[0]||{}).id||'',days:1,pax:1,ot:0,bbm:0,tol:0,park:0,meal:0,other:0,disc:0,dp:0});
+  RC.veh=(rcVeh('driver')[0]||{}).id||'';
+}
+function rcCalc(){
+  const L=[],n=k=>Math.max(0,Number(RC[k])||0);let title='';
+  if(RC.svc==='paket'){
+    const p=DB.packages.find(x=>x.id===RC.pkg),pax=Math.max(1,n('pax'));
+    if(p){title=p.name+' (Paket liburan)';L.push({l:'Paket '+p.name,d:`${rp(p.price)} × ${pax} orang`,v:(Number(p.price)||0)*pax});}
+  }else{
+    const v=DB.vehicles.find(x=>x.id===RC.veh),days=Math.max(1,n('days')),h=n('ot');
+    if(v){const u=rcUnit(v,RC.svc);title=`${v.name} (${RC_SVC[RC.svc]})`;
+      L.push({l:'Sewa '+v.name,d:`${rp(u)} × ${days} hari`,v:u*days});
+      if(h>0&&Number(v.overtime)>0)L.push({l:'Overtime',d:`${rp(v.overtime)} × ${h} jam`,v:(Number(v.overtime)||0)*h});}
+  }
+  [['bbm','BBM'],['tol','Tol'],['park','Parkir'],['meal','Uang makan driver'],['other','Biaya lain']].forEach(x=>{if(n(x[0])>0)L.push({l:x[1],d:'',v:n(x[0])});});
+  if(n('disc')>0)L.push({l:'Diskon',d:'',v:-n('disc'),dis:true});
+  const total=Math.max(0,L.reduce((t,x)=>t+x.v,0)),dp=Math.min(n('dp'),total);
+  return {L:L,total:total,dp:dp,sisa:total-dp,title:title};
+}
+function rcUpdate(){
+  const r=rcCalc(),T=$('#rc-total'),B=$('#rc-lines');if(!T||!B)return;
+  const t=rp(r.total);T.textContent=t;T.classList.toggle('sm',t.length>14);T.classList.toggle('xs',t.length>18);
+  const row=(l,d,v,c)=>`<div class="rc-l ${c||''}"><span>${esc(l)}${d?`<small>${esc(d)}</small>`:''}</span><b>${v}</b></div>`;
+  B.innerHTML=(r.L.length?r.L.map(x=>row(x.l,x.d,(x.v<0?'-':'')+rp(Math.abs(x.v)),x.dis?'dis':'')).join(''):'<p class="mute" style="margin:6px 0 0;font-size:13px">Belum ada armada dengan harga untuk layanan ini. Atur harga di halaman Harga.</p>')
+    +(r.dp>0?row('DP dibayar','','-'+rp(r.dp),'dis')+row('Sisa pembayaran','',rp(r.sisa),'tot'):'');
+  $$('[data-mh]').forEach(e=>{const v=Number(RC[e.dataset.mh])||0;e.textContent=v>0?rp(v):'';});
+}
+function rcSvc(){
+  const pk=RC.svc==='paket';
+  $$('[data-for="veh"]').forEach(e=>{e.hidden=pk;});$$('[data-for="pkg"]').forEach(e=>{e.hidden=!pk;});
+  if(!pk){const sel=$('#rc-veh'),vs=rcVeh(RC.svc);
+    if(!vs.some(v=>v.id===RC.veh))RC.veh=(vs[0]||{}).id||'';
+    sel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.id)}"${v.id===RC.veh?' selected':''}>${esc(v.name)} · ${rp(rcUnit(v,RC.svc))}/hari</option>`).join(''):'<option value="">Belum ada armada</option>';}
+}
+function rcText(){
+  const r=rcCalc();let t=`*Estimasi biaya sewa*\n${r.title}\n`;
+  r.L.forEach(x=>{t+=`- ${x.l}: ${x.d?x.d+' = ':''}${x.v<0?'-':''}${rp(Math.abs(x.v))}\n`;});
+  t+=`*Total: ${rp(r.total)}*`;
+  if(r.dp>0)t+=`\nDP: ${rp(r.dp)}\n*Sisa pembayaran: ${rp(r.sisa)}*`;
+  return t;
+}
+function rcHtml(){
+  const f=(l,i)=>`<div class="fld"><span>${l}</span>${i}</div>`;
+  const step=(k,min)=>`<div class="rc-step"><button type="button" class="tbtn" data-rc-step="${k}" data-d="-1" data-min="${min}" aria-label="Kurangi">−</button><input type="number" inputmode="numeric" min="${min}" data-rc="${k}" value="${RC[k]}"><button type="button" class="tbtn" data-rc-step="${k}" data-d="1" data-min="${min}" aria-label="Tambah">+</button></div>`;
+  const mi=k=>`<input type="number" inputmode="numeric" min="0" step="1000" placeholder="0" data-rc="${k}"><small class="mh" data-mh="${k}"></small>`;
+  const svc=[['self','Lepas kunci'],['driver','Rental + driver'],['out','Charter luar kota']].concat(DB.packages.length?[['paket','Paket liburan']]:[]);
+  return `<div id="rcalc" class="rcalc" hidden><div class="calc-d"><div class="calc-e">Total estimasi</div><div id="rc-total" class="calc-o">Rp 0</div></div><div id="rc-lines" class="rc-lines"></div>
+    <label class="fld"><span>Layanan</span><select data-rc="svc">${svc.map(o=>`<option value="${o[0]}"${o[0]===RC.svc?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+    <label class="fld" data-for="veh"><span>Armada</span><select id="rc-veh" data-rc="veh"></select></label>
+    <label class="fld" data-for="pkg" hidden><span>Paket liburan</span><select data-rc="pkg">${DB.packages.map(p=>`<option value="${esc(p.id)}"${p.id===RC.pkg?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+    <div data-for="veh">${f('Jumlah hari',step('days',1))}</div>
+    <div data-for="pkg" hidden>${f('Jumlah peserta',step('pax',1))}</div>
+    <div data-for="veh">${f('Overtime (jam)',step('ot',0))}</div>
+    <p class="rc-h">Biaya tambahan (opsional)</p>
+    <div class="rc-g2"><label class="fld"><span>BBM</span>${mi('bbm')}</label><label class="fld"><span>Tol</span>${mi('tol')}</label><label class="fld"><span>Parkir</span>${mi('park')}</label><label class="fld"><span>Uang makan driver</span>${mi('meal')}</label></div>
+    <label class="fld"><span>Biaya lain</span>${mi('other')}</label>
+    <div class="rc-g2"><label class="fld"><span>Diskon</span>${mi('disc')}</label><label class="fld"><span>DP dibayar</span>${mi('dp')}</label></div></div>`;
+}
+const CALC_FOOT={
+  gen:()=>`<button class="btn" data-act="close-modal">Tutup</button><button class="btn primary dlg-main" data-act="calc-copy">${icon('check',16)} Salin hasil</button>`,
+  rent:()=>`<button class="btn" data-act="close-modal">Tutup</button><button class="btn" data-act="rc-book">${icon('plus',16)} Buat booking</button><button class="btn primary dlg-main" data-act="rc-copy">${icon('check',16)} Salin rincian</button>`
+};
+function calcMode(m){
+  CALC.mode=m;const c=$('#calc'),r=$('#rcalc');if(!c||!r)return;
+  c.hidden=m!=='gen';r.hidden=m!=='rent';
+  $$('[data-cm]').forEach(b=>{b.classList.toggle('on',b.dataset.cm===m);b.setAttribute('aria-selected',b.dataset.cm===m);});
+  const f=$('#modal-root .dlg-f');if(f)f.innerHTML=CALC_FOOT[m]();
+  if(m==='rent'){rcSvc();rcUpdate();}else calcUpdate();
+}
+function openCalc(){
+  calcReset();rcInit();
+  const mode=CALC.mode||'gen';
+  openModal({title:'Kalkulator',
+    body:`<div class="seg cmode" role="tablist" aria-label="Jenis kalkulator"><button type="button" role="tab" data-cm="gen">${icon('calc',16)} Umum</button><button type="button" role="tab" data-cm="rent">${icon('car',16)} Rental</button></div>${calcHtml()}${rcHtml()}`,
+    footer:CALC_FOOT[mode](),
+    onMount:d=>{
+      d.classList.add('sm');
+      d.addEventListener('click',ev=>{
+        const k=ev.target.closest('[data-ck]');if(k){calcKey(k.dataset.ck);return;}
+        const m=ev.target.closest('[data-cm]');if(m){calcMode(m.dataset.cm);return;}
+        const st=ev.target.closest('[data-rc-step]');
+        if(st){const key=st.dataset.rcStep,mn=Number(st.dataset.min)||0;RC[key]=Math.max(mn,(Number(RC[key])||0)+Number(st.dataset.d));const i=$(`input[data-rc="${key}"]`,d);if(i)i.value=RC[key];rcUpdate();}
+      });
+      d.addEventListener('input',ev=>{const t=ev.target;if(t.tagName==='INPUT'&&t.dataset.rc){RC[t.dataset.rc]=Math.max(0,Number(t.value)||0);rcUpdate();}});
+      d.addEventListener('change',ev=>{const t=ev.target;if(t.tagName==='SELECT'&&t.dataset.rc){RC[t.dataset.rc]=t.value;if(t.dataset.rc==='svc')rcSvc();rcUpdate();}});
+      calcMode(mode);
+    }});
+}
+document.addEventListener('keydown',ev=>{
+  const cEl=$('#calc');if(!cEl||cEl.hidden||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const t=ev.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  const k=ev.key;let m=null;
+  if(/^\d$/.test(k))m=k;else if(k==='+'||k==='-'||k==='*'||k==='/')m=k;else if(k===','||k==='.')m=',';
+  else if(k==='Enter'||k==='=')m='=';else if(k==='Backspace')m='back';else if(k==='Delete'||k==='c'||k==='C')m='clear';else if(k==='%')m='pct';
+  if(m===null)return;ev.preventDefault();calcKey(m);
+});
+actions['calc-open']=()=>openCalc();
+actions['rc-copy']=async()=>{const ok=await copyText(rcText());toast(ok?'Rincian disalin, siap ditempel ke WhatsApp.':'Gagal menyalin rincian.',ok?undefined:'bad');};
+actions['rc-book']=()=>{const sv=RC.svc,vid=RC.veh,pid=RC.pkg;closeModal();bookingForm(null,{service:sv,vehicleId:vid,packageId:pid});};
+actions['calc-copy']=async()=>{if(CALC.err){toast('Belum ada hasil untuk disalin.','bad');return;}const ok=await copyText(CALC.cur);toast(ok?'Hasil disalin: '+calcFmt(CALC.cur):'Gagal menyalin hasil.',ok?undefined:'bad');};
 actions['inv-wa-chat']=d=>{
   const i=getInv(d.id),root=$('#isf');if(!i||!root)return;
   const f=readForm(root),txt=f.msg||invMsg(i,f.kind),url=waUrl(f.ph,txt),hasNum=normPhone(f.ph).length>=9;
