@@ -1419,6 +1419,23 @@ body{background-repeat:no-repeat;transition:background-color .3s var(--ease-s)}
 .dlg-b table,.card-b table{max-width:100%}
 img,svg{max-width:100%}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* ===== Nota ===== */
+.nota-seg{width:100%;margin-bottom:14px}.nota-seg button{flex:1;justify-content:center}
+.nota-sec{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:8px 0 10px}
+.nrow{border:1px solid var(--line);border-radius:calc(12px*var(--rs,1));padding:10px 12px 0;margin-bottom:10px;background:var(--bg)}
+.nrow-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.nrow-h b{font-size:15px}
+.nrow-h input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:calc(9px*var(--rs,1));background:var(--surface);font-size:14px}
+.nrow-g{display:grid;grid-template-columns:92px 1fr;gap:0 10px}
+.nota-sisa{padding:10px 12px;border-radius:calc(10px*var(--rs,1));background:var(--primary-soft);color:var(--ink);font-size:13.5px;margin:0 0 12px}
+.nota-prev{background:var(--bg);border:1px solid var(--line);border-radius:calc(12px*var(--rs,1));padding:8px}
+.nota-prev canvas{display:block;width:100%;height:auto;background:#fff;border-radius:6px}
+/* ===== Pengaturan Nota ===== */
+.nv{display:inline-block;min-width:46px;text-align:right;font-weight:700;font-size:13px;margin-left:8px}
+.srow .ctl input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;cursor:pointer}
+.srow .ctl select{max-width:100%}
+.sx .sbody .srow:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -1455,6 +1472,7 @@ img,svg{max-width:100%}
   10. Pesan WhatsApp, invoice
   11. Aksi tombol (actions)      peta data-act -> fungsi
   12. Kalkulator                 umum + rental (RC)
+  13. Nota                       Surat Perjanjian Tour, PDF dan foto
 ========================================================= */
 /* =========================================================
    Helpers
@@ -1481,6 +1499,7 @@ const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asi
 
 /* ===== Icons ===== */
 const IC={
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   car:'<path d="M5 17h14M3 13l2-6a2 2 0 0 1 2-1.4h10A2 2 0 0 1 19 7l2 6v4a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="14" r=".8"/><circle cx="16.5" cy="14" r=".8"/>',
   van:'<path d="M3 16V8a2 2 0 0 1 2-2h9l5 5v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M14 6v5h5"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>',
   bus:'<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>',
@@ -1722,10 +1741,11 @@ function invDefaults(){
 }
 function defaultSettings(){
   return{fleetFrom:'',brand:'RentalKu',tagline:'Rental & Charter',icon:'car',primary:'#0f766e',bg:'#eef2f0',
-    company:'RentalKu Transport',phone:'0812-0000-0000',address:'Jl. Raya Contoh No. 12, Bekasi',
+    company:'RentalKu Transport',phone:'0823-3138-3560',address:'Desa Dukuh, Kec. Lembeyan, Kab. Magetan',
     priceNote:'Harga belum termasuk BBM, tol, parkir, dan uang makan driver. Overtime dihitung per jam di atas 12 jam pemakaian. Harga dapat berubah pada musim liburan.',
     notif:{enabled:true,sound:true,leads:['d1','h3','now']},
     texts:{},
+    nota:{},
     inv:invDefaults(),
     ui:{theme:'laut',radius:100,font:'jakarta',hfont:'auto',tscale:100,hweight:700,lh:'normal',scale:100,density:'normal',nav:'left',navc:false,width:'normal',border:'thin',shadow:'none',motion:true,tsize:'md',tline:'row',thead:'plain',tstripe:false,thover:true,twrap:false,c:{},pages:{}}};
 }
@@ -1841,11 +1861,13 @@ function mergeDefaults(d){
   if(!d.settings.ui.c||typeof d.settings.ui.c!=='object')d.settings.ui.c={};
   if(!d.settings.ui.pages||typeof d.settings.ui.pages!=='object')d.settings.ui.pages={};
   if(!d.settings.texts||typeof d.settings.texts!=='object'||Array.isArray(d.settings.texts))d.settings.texts={};
+  d.settings.nota=notaNorm(d.settings.nota);
   delete d.settings.gcal;
   if(!Array.isArray(d.settings.notif.leads))d.settings.notif.leads=df.notif.leads.slice();
   ['vehicles','packages','bookings','transactions','notifLog','drivers','invoices'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[];});
   if(!d.drivers.length)d.drivers=[...new Set(d.bookings.map(b=>b.driver).filter(Boolean))].map(n=>({id:uid('d'),name:n,premi:0}));
   d.notified=d.notified||{};d.meta=d.meta||{seq:d.bookings.length};addFleetSample(d);
+  if(!d.meta.notaAddr){d.meta.notaAddr=1;d.settings.address='Desa Dukuh, Kec. Lembeyan, Kab. Magetan';d.settings.phone='0823-3138-3560';}
   try{syncNet(d);}catch(e){}
   return d;
 }
@@ -2146,7 +2168,7 @@ const normPhone=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d
 /* =========================================================
    State & render
 ========================================================= */
-const APP_VERSION='1.5.0';
+const APP_VERSION='1.7.0';
 /* =========================================================
    Login admin (penghalang tampilan di perangkat ini)
 ========================================================= */
@@ -2366,6 +2388,7 @@ function render(){
   ${(state.view==='dashboard'||state.view==='jadwal')?`<button class="fab" data-act="new-booking" aria-label="Booking baru">${icon('plus',24)}</button>`:''}`;
   document.documentElement.classList.toggle('ed',!!state.edit);
   try{LB.apply(state.view);}catch(e){console.error(e);}
+  try{notaPrevDraw();}catch(e){}
   if(state.edit)$('#app').insertAdjacentHTML('beforeend',LB.bar());
   window.scrollTo(0,y);
   if(spy){const n=document.querySelector('.sp-body');if(n)n.scrollTop=spy;}
@@ -2480,7 +2503,7 @@ function vDashboard(){
   return `
   ${notifBanner()}
   <div class="hero"><div><h2>${esc(greet)}, ${esc(DB.settings.brand)}</h2><p>${esc(msg)}</p></div>
-    <div class="acts"><button class="btn inv" data-act="new-booking">${icon('plus',17)} ${esc(TX('hero_b1'))}</button><button class="btn ghost-inv" data-act="new-tx" data-type="out">${icon('wallet',17)} ${esc(TX('hero_b2'))}</button></div>
+    <div class="acts"><button class="btn inv" data-act="new-booking">${icon('plus',17)} ${esc(TX('hero_b1'))}</button><button class="btn ghost-inv" data-act="new-tx" data-type="out">${icon('wallet',17)} ${esc(TX('hero_b2'))}</button><button class="btn ghost-inv" data-act="nota-open">${icon('receipt',17)} Buat nota</button></div>
     <div class="hero-tbl" role="table" aria-label="Ringkasan keuangan ${MONTHS[now.getMonth()]}"><div class="ht-cap">Ringkasan ${MONTHS[now.getMonth()]}</div>
       <div class="ht-box" role="row"><span class="ht-l">${icon('arrowUp',17)} Pengeluaran</span><b>${rp(exp)}</b></div>
       <div class="ht-box" role="row"><span class="ht-l">${icon('arrowDown',17)} Pemasukan</span><b>${rp(inc)}</b></div>
@@ -2519,7 +2542,7 @@ function vJadwal(){
   if(state.jView==='cal')body=calView();
   else body=`${`<div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab ${state.jTab===t[0]?'on':''}" data-act="jtab" data-v="${t[0]}" role="tab">${t[1]} <i>${groups[t[0]].length}</i></button>`).join('')}</div>`}
     <div class="card"><div class="card-b" style="padding-top:10px"><div class="blist">${list.length?list.map(bookingRow).join(''):empty('calendar',q?'Tidak ada jadwal yang cocok dengan pencarian.':'Belum ada jadwal pada kategori ini.',`<button class="btn primary sm" data-act="new-booking">Buat booking</button>`)}</div></div></div>`;
-  return head('Jadwal','Pantau jadwal yang akan mulai, sedang berjalan, dan sudah selesai.',`<button class="btn" data-act="ics-all">${icon('download',16)} Google Calendar</button><button class="btn primary" data-act="new-booking">${icon('plus',16)} Booking baru</button>`)+toolbar+body;
+  return head('Jadwal','Pantau jadwal yang akan mulai, sedang berjalan, dan sudah selesai.',`<button class="btn" data-act="ics-all">${icon('download',16)} Google Calendar</button><button class="btn" data-act="nota-open">${icon('receipt',16)} Nota</button><button class="btn primary" data-act="new-booking">${icon('plus',16)} Booking baru</button>`)+toolbar+body;
 }
 function calView(compact){
   const m=state.calMonth,y=m.getFullYear(),mo=m.getMonth();
@@ -2717,6 +2740,7 @@ function vPengaturan(){
       ${body(`<div class="grid2">${tf('login_s','Teks di bawah nama usaha')}${tf('login_b','Tombol masuk')}</div>`)}
       ${row('Kembalikan semua teks','Semua teks di halaman ini kembali ke bawaan.',btn('tx-reset','Reset teks','danger'))}
     </div>`,
+    nota:()=>notaPane({row:row,gh:gh,body:body,sx:sx,btn:btn,sw:sw}),
     notif:()=>`<div class="scard">
       ${row('Aktifkan pengingat jadwal','Pengingat muncul sebagai notifikasi.',sw('data-set="notif.enabled"',s.notif.enabled,'Aktifkan pengingat jadwal'))}
       ${row('Suara pengingat','Bunyikan nada saat jadwal akan dimulai.',sw('data-set="notif.sound"',s.notif.sound!==false,'Suara pengingat'))}
@@ -2766,6 +2790,7 @@ function vPengaturan(){
     {id:'tata',ic:'layout',t:'Tata letak',sub:'Menu '+({left:'kiri',right:'kanan',top:'atas'}[u.nav]||'kiri'),d:'Posisi menu, lebar konten, dan susunan tiap halaman.',kw:'menu posisi lebar susunan blok pindah sembunyikan halaman layout'},
     {id:'teks',ic:'copy',t:'Teks dan label',sub:Object.keys(s.texts||{}).filter(k=>TXD[k]!==undefined&&String(s.texts[k]).trim()&&String(s.texts[k]).trim()!==TXD[k]).length+' teks diubah',d:'Ubah nama menu, judul halaman, sapaan, dan tombol.',kw:'teks label nama menu judul halaman sapaan tombol login edit kata'},
     {g:'Operasional'},
+    {id:'nota',ic:'receipt',t:'Nota',sub:notaNorm(s.nota).font+', '+notaNorm(s.nota).scale+'%',d:'Font, tulisan, gaya, ukuran, jarak baris, dan kolom tambahan di nota.',kw:'nota surat perjanjian tour font huruf tulisan teks ukuran gaya tebal miring garis bawah warna jarak baris kolom tambahan pdf kertas'},
     {id:'invoice',ic:'list',t:'Invoice',sub:invBanks().length+' rekening, jatuh tempo '+(Number(s.inv.dueDays)||0)+' hari',d:'Nomor, rekening pembayaran, PPN, dan catatan yang tampil di invoice.',kw:'invoice tagihan rekening bank transfer ppn pajak jatuh tempo tanda tangan nomor whatsapp'},
     {id:'notif',ic:'bell',t:'Notifikasi',sub:s.notif.enabled?'Aktif':'Mati',d:'Pengingat dan suara saat jadwal akan dimulai.',kw:'notifikasi pengingat suara bunyi jadwal android izin'},
     {id:'driver',ic:'car',t:'Daftar driver',sub:drv.length+' driver',d:'Kelola driver dan premi harian.',kw:'driver sopir premi'},
@@ -2936,6 +2961,7 @@ function viewBooking(id){
       <button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-back="1">${icon('arrowUp',15)} Catat pengeluaran</button>
       ${isDrvSvc(b)?`<button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-cat="BBM" data-back="1">${icon('arrowUp',15)} Catat BBM</button><button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-cat="Tol" data-back="1">${icon('arrowUp',15)} Catat tol</button>`:''}
       <button class="btn" data-act="inv-for-booking" data-id="${b.id}">${icon('list',15)} ${invOf(b.id)?'Lihat invoice':'Buat invoice'}</button>
+      <button class="btn" data-act="nota-for-booking" data-id="${b.id}">${icon('receipt',15)} Buat nota</button>
       <button class="btn" data-act="gcal-one" data-id="${b.id}">${icon('calendar',15)} Catat ke Google Calendar</button>
       ${b.phone?`<a class="btn" href="https://wa.me/${normPhone(b.phone)}?text=${encodeURIComponent(bookingText(b))}" target="_blank" rel="noopener">${icon('phone',15)} Kirim WhatsApp</a>`:''}
       ${b.driver&&b.premi>0?`<button class="btn" data-act="drv-pay" data-id="${b.id}">${icon('check',15)} ${drvOk(b)?'Batalkan premi terbayar':'Tandai premi terbayar'}</button>`:''}
@@ -4155,12 +4181,452 @@ actions['inv-wa-pdf']=async d=>{
 };
 
 /* =========================================================
+   13. Nota: Surat Perjanjian Tour (unduh PDF atau foto)
+   Nota digambar ke canvas, lalu dijadikan PDF A5 atau PNG,
+   jadi tampilan PDF dan foto selalu sama.
+   Alamat dan telepon di bagian bawah nota diambil dari
+   Pengaturan > Profil usaha.
+========================================================= */
+const NOTA_ADDR='Desa Dukuh, Kec. Lembeyan, Kab. Magetan';
+const NOTA_PHONE='0823-3138-3560';
+const NOTA_ARMADA=['AC 50','AC 60','AC 33','HIACE','ELF'];
+const NOTA_TERMS=[
+  'Jumlah penumpang tidak melebihi tempat duduk, apabila melebihi bus tidak diberangkatkan.',
+  'Penjemputan dan pengantaran bus hanya masuk ke jalan yang layak dilalui bus dan diizinkan.',
+  'Izin kelas jalan, parkir, tol, dan penyeberangan, serta masuk lokasi, ditanggung penyewa.',
+  'Sewa bus selama 20 jam, apabila lebih penyewa menambah biaya Rp 200.000/jam.',
+  'Paling lambat 2 hari sebelum sewa, kendaraan harus lunas.',
+  'Pembatalan pesanan dikenakan biaya 20% dari harga sewa.',
+  'Harga sewaktu-waktu dapat berubah menyesuaikan kondisi lapangan.'
+];
+const DAYFULL=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
+function tidyAddr(a){
+  let t=String(a||'').replace(/\s+/g,' ').replace(/\s*,\s*/g,', ').replace(/,\s*$/,'').trim();
+  if(t&&t===t.toLowerCase())t=t.replace(/(^|[\s.])([a-z])/g,(m,p,ch)=>p+ch.toUpperCase());
+  return t.replace(/\bKec\.?(?=\s)/g,'Kec.').replace(/\bKab\.?(?=\s)/g,'Kab.').replace(/\bJl\.?(?=\s)/g,'Jl.');
+}
+/* ===== Pengaturan Nota: font, teks, gaya, ukuran, jarak, kolom tambahan =====
+   Disimpan di DB.settings.nota, jadi ikut tersimpan di perangkat, cadangan, dan penyimpanan online.
+   Nilai bawaan menghasilkan nota yang sama seperti sebelumnya. */
+const NFB={s:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',f:'Georgia,"Times New Roman",serif',m:'ui-monospace,Menlo,Consolas,monospace',h:'cursive'};
+/* [nama, jenis, bobot Google]. Tanpa bobot = sudah ada di perangkat. '' = hanya satu bobot. */
+const NFONTS=[
+['Plus Jakarta Sans','s'],['Bricolage Grotesque','s'],['Arial','s'],['Verdana','s'],['Tahoma','s'],['Trebuchet MS','s'],['Times New Roman','f'],['Georgia','f'],['Palatino Linotype','f'],['Courier New','m'],
+['Poppins','s','400;500;600;700'],['Montserrat','s','400;500;600;700'],['Inter','s','400;500;600;700'],['Roboto','s','400;500;700'],['Open Sans','s','400;600;700'],['Lato','s','400;700'],['Nunito','s','400;600;700'],['Raleway','s','400;600;700'],['Work Sans','s','400;500;600;700'],['DM Sans','s','400;500;600;700'],['Manrope','s','400;600;700'],['Outfit','s','400;500;600;700'],['Rubik','s','400;500;600;700'],['Quicksand','s','400;500;600;700'],['Barlow','s','400;500;600;700'],['Ubuntu','s','400;500;700'],['Oswald','s','400;500;600;700'],['Bebas Neue','s',''],['Anton','s',''],
+['Playfair Display','f','400;600;700'],['Merriweather','f','400;700'],['Lora','f','400;600;700'],['PT Serif','f','400;700'],['Libre Baskerville','f','400;700'],['Cormorant Garamond','f','400;600;700'],['Roboto Slab','f','400;600;700'],['Cinzel','f','400;600;700'],['Abril Fatface','f',''],
+['Courier Prime','m','400;700'],['Special Elite','m',''],['Roboto Mono','m','400;500;700'],['Space Mono','m','400;700'],
+['Caveat','h','400;600;700'],['Dancing Script','h','400;600;700'],['Pacifico','h',''],['Satisfy','h',''],['Kalam','h','400;700'],['Patrick Hand','h',''],['Great Vibes','h','']
+];
+const NTX={nm:'EVERY TRANSPORT',tg:'Rental mobil & sewa Bus pariwisata',addr:'',tel:'',al:'Alamat :',tl:'No. HP / WA :',ti:'SURAT PERJANJIAN TOUR',
+  l1:'PEMESANAN',l2:'HARI / TGL',l3:'PENGAMBILAN',l4:'HP',l5:'JAM',h1:'ARMADA',h2:'JUMLAH',h3:'TUJUAN :',
+  c1:'Harga Sewa',c2:'Total',c3:'Uang Muka',c4:'Sisa Tagihan',cr:'Rp',cx:'x',cu:'Bus',sj:'Menyetujui'};
+const NGR=[['nm','Nama usaha'],['tg','Keterangan di bawah nama'],['ad','Alamat dan telepon'],['ti','Judul nota'],['lb','Label data (Pemesanan, Jam, dst)'],['vl','Isi data (nama, tanggal, alamat)'],['th','Judul kolom tabel'],['ar','Nama armada'],['td','Isi tabel (jumlah dan tujuan)'],['cl','Label biaya'],['cv','Isi biaya'],['tm','Syarat dan ketentuan'],['sg','Tanda tangan']];
+const nFam=n=>{const e=NFONTS.find(x=>x[0]===n)||NFONTS[0];return '"'+e[0]+'",'+NFB[e[1]];};
+const _nfl={};
+function nFontLoad(names){
+  return Promise.all(Array.from(new Set(names)).map(n=>{
+    const e=NFONTS.find(x=>x[0]===n);if(!e)return null;
+    const go=()=>Promise.all(['400','500','600','700'].map(w=>document.fonts.load(w+' 24px "'+n+'"'))).catch(()=>{});
+    if(e[2]===undefined)return go();
+    if(!_nfl[n])_nfl[n]=new Promise(res=>{
+      const l=document.createElement('link');l.rel='stylesheet';
+      l.href='https://fonts.googleapis.com/css2?family='+n.replace(/ /g,'+')+(e[2]?':wght@'+e[2]:'')+'&display=swap';
+      l.onload=l.onerror=()=>res();setTimeout(res,6000);document.head.appendChild(l);
+    });
+    return _nfl[n].then(go);
+  }));
+}
+function notaNorm(n){
+  n=(n&&typeof n==='object')?n:{};
+  const cl=(v,a,b,d)=>{v=Number(v);return isNaN(v)?d:Math.min(b,Math.max(a,v));},hx=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d,ft=(v,d)=>NFONTS.some(x=>x[0]===v)?v:d,
+    WT=[400,500,600,700,800],S=(v,m)=>String(v==null?'':v).slice(0,m);
+  const o={font:ft(n.font,'Plus Jakarta Sans'),hfont:ft(n.hfont,'Bricolage Grotesque'),scale:cl(n.scale,50,200,100),bl:hx(n.bl,'#1d4f91'),ink:hx(n.ink,'#0f2237'),
+    lh:cl(n.lh,16,80,28),rh:cl(n.rh,40,100,58),paper:['a5l','a4l','a4p','auto'].includes(n.paper)?n.paper:'a5l',tx:{},st:{}};
+  const tx=(n.tx&&typeof n.tx==='object')?n.tx:{};Object.keys(NTX).forEach(k=>{o.tx[k]=S(tx[k],200);});
+  const st=(n.st&&typeof n.st==='object')?n.st:{};
+  NGR.forEach(g=>{const s=st[g[0]]||{};o.st[g[0]]={f:ft(s.f,''),w:WT.includes(Number(s.w))?Number(s.w):0,i:s.i?1:0,u:s.u?1:0,c:hx(s.c,''),z:cl(s.z,40,250,100)};});
+  const ar=Array.isArray(n.arm)?n.arm:[];o.arm=NOTA_ARMADA.map((d,i)=>typeof ar[i]==='string'?ar[i].slice(0,30):d);
+  o.terms=Array.isArray(n.terms)?n.terms.slice(0,20).map(x=>S(x,300)):NOTA_TERMS.slice();
+  o.fld=Array.isArray(n.fld)?n.fld.slice(0,4).map(x=>S(x,30)):[];
+  o.ex=(Array.isArray(n.ex)?n.ex:[]).slice(0,8).map(e=>{e=e||{};return{t:S(e.t,400),x:cl(e.x,0,100,50),y:cl(e.y,0,100,50),z:cl(e.z,40,300,100),al:['l','c','r'].includes(e.al)?e.al:'c',f:ft(e.f,''),w:WT.includes(Number(e.w))?Number(e.w):0,i:e.i?1:0,u:e.u?1:0,c:hx(e.c,'')};});
+  return o;
+}
+async function notaReady(C){
+  C=notaNorm(C||DB.settings.nota);
+  const names=[C.font,C.hfont,'Plus Jakarta Sans','Bricolage Grotesque'];
+  Object.keys(C.st).forEach(g=>{if(C.st[g].f)names.push(C.st[g].f);});
+  C.ex.forEach(e=>{if(e.f)names.push(e.f);});
+  try{await nFontLoad(names);}catch(e){}
+  return null;
+}
+function notaBlank(){
+  const n=new Date(),six=()=>['','','','','',''];
+  return{pemesan:'',hp:'',tgl:'',tgl2:'',jam:'',ambil:'',n:six(),tuj:six(),seat6:'',sewa:'',qty:'',total:'',dp:'',
+    ttd:'Magetan, '+n.getDate()+' '+MONTHS[n.getMonth()]+' '+n.getFullYear(),ttdR:(DB.settings.inv&&DB.settings.inv.signer)||'',xf:['','','','']};
+}
+function notaSeatRow(v){
+  if(!v)return -1;
+  const nm=String(v.name||'').toLowerCase(),st=Number(v.seats)||0;
+  if(nm.includes('hiace'))return 3;
+  if(nm.includes('elf'))return 4;
+  if(st>=55)return 1;if(st>=45)return 0;if(st>=28)return 2;
+  return -1;
+}
+function notaPreset(b){
+  const v=vehicle(b.vehicleId),s=pd(b.start),e=pd(b.end),pk=DB.packages.find(p=>p.id===b.packageId),p=notaBlank();
+  p.pemesan=b.customer||'';p.hp=b.phone||'';
+  p.tgl=isNaN(s)?'':toD(s);p.tgl2=isNaN(e)?'':toD(e);p.jam=isNaN(s)?'':fTime(s);p.ambil=b.pickup||'';
+  if(v){const k=notaSeatRow(v),i=k>=0?k:5;p.n[i]=1;if(i===5)p.seat6=v.name||'';}
+  p.tuj[0]=b.dest||(pk?(pk.dest||pk.name):'')||'';
+  const tot=Number(b.total)||0,pay=paid(b);
+  if(tot>0){p.sewa=tot;p.qty=1;}
+  if(pay>0)p.dp=pay;
+  return p;
+}
+function notaDate(d){
+  const a=d.tgl?pd(d.tgl):null,b=d.tgl2?pd(d.tgl2):null;
+  if(!a||isNaN(a))return '';
+  if(!b||isNaN(b)||b<=a||toD(b)===toD(a))return `${DAYFULL[a.getDay()]}, ${a.getDate()} ${MONTHS[a.getMonth()]} ${a.getFullYear()}`;
+  const sh=x=>`${DAYS[x.getDay()]}, ${x.getDate()} ${MON[x.getMonth()]}`;
+  return a.getFullYear()===b.getFullYear()?`${sh(a)} - ${sh(b)} ${b.getFullYear()}`:`${fDate(a)} - ${fDate(b)}`;
+}
+function notaCalc(d){
+  const sum=d.n.reduce((a,x)=>a+(Number(x)||0),0),qty=Number(d.qty)>0?Number(d.qty):sum,sewa=Number(d.sewa)||0;
+  const total=(d.total===''||d.total==null)?sewa*qty:(Number(d.total)||0),dp=Number(d.dp)||0;
+  return{qty:qty,sewa:sewa,total:total,dp:dp,sisa:Math.max(0,total-dp)};
+}
+function notaRead(root){
+  const f=readForm(root),arr=k=>[0,1,2,3,4,5].map(i=>f[k+i]===undefined?'':f[k+i]);
+  return{pemesan:f.pemesan||'',hp:f.hp||'',tgl:f.tgl||'',tgl2:f.tgl2||'',jam:f.jam||'',ambil:f.ambil||'',
+    n:arr('n'),tuj:arr('t'),seat6:f.seat6||'',sewa:f.sewa,qty:f.qty,total:f.total,dp:f.dp,ttd:f.ttd||'',ttdR:f.ttdR||'',xf:[0,1,2,3].map(i=>f['xf'+i]||'')};
+}
+
+function notaDraw(cv,d,logo,C0){
+  const C=notaNorm(C0||DB.settings.nota),sc=C.scale/100;
+  const W=1748,M=64,BR=W-M,BL=C.bl,INK=C.ink,GRIDC='#7f9cc4';
+  const NF=nFam(C.font),HF=nFam(C.hfont);
+  const T=k=>String(C.tx[k]||'').trim()||NTX[k];
+  const c=cv.getContext('2d');
+  let LP=16;
+  const S=g=>typeof g==='string'?C.st[g]:g;
+  const px=(g,sz)=>Math.max(6,Math.round(sz*sc*S(g).z/100));
+  const setF=(g,wt,s)=>{const o=S(g);LP=s;c.font=(o.i?'italic ':'')+(o.w||wt)+' '+s+'px '+(o.f?nFam(o.f):(g==='nm'?HF:NF));};
+  const F=(g,wt,sz)=>setF(g,wt,px(g,sz));
+  const fit=(t,maxW,g,wt,sz,min)=>{let s=px(g,sz);const lo=Math.min(s,Math.max(6,Math.round((min||16)*sc*S(g).z/100)));setF(g,wt,s);while(s>lo&&c.measureText(t).width>maxW){s-=1;setF(g,wt,s);}return s;};
+  const txt=(t,x,y,col,al,g,keep)=>{
+    const o=S(g);c.fillStyle=(!keep&&o.c)||col;c.textAlign=al||'left';c.fillText(t,x,y);
+    if(o.u&&t){const w=c.measureText(t).width,x0=al==='center'?x-w/2:al==='right'?x-w:x;c.fillRect(x0,y+Math.max(3,Math.round(LP/9)),w,Math.max(2,Math.round(LP/16)));}
+  };
+  const line=(x1,y1,x2,y2,w,col,dash)=>{c.beginPath();c.setLineDash(dash||[]);c.lineWidth=w;c.strokeStyle=col;c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);};
+  const dots=(x1,x2,y)=>line(x1,y,x2,y,2.5,BL,[3,6]);
+  const wrapPx=(t,maxW,g,wt,s)=>{setF(g,wt,s);const out=[];let cur='';t.split(/\s+/).filter(Boolean).forEach(w=>{const tr=cur?cur+' '+w:w;if(c.measureText(tr).width>maxW&&cur){out.push(cur);cur=w;}else cur=tr;});if(cur)out.push(cur);return out;};
+  const wrap=(t,maxW,g,wt,sz)=>wrapPx(t,maxW,g,wt,px(g,sz));
+  const num=n=>n>0?Math.round(n).toLocaleString('id-ID'):'';
+  const sp=n=>{try{c.letterSpacing=n+'px';}catch(e){}};
+
+  /* Tata letak: tinggi nota menyesuaikan kolom tambahan dan jumlah baris syarat */
+  const T0=536,HH=58,RH=C.rh,T1=T0+HH+RH*6,BX=1090,ty=T1+46,ny=T1+202,dy=C.fld.length*56,TW=930;
+  const tl=C.terms.map((t,i)=>{const s0=(i+1)+'. '+t,sz=fit(s0,TW,'tm','500',21,14);return{s:sz,l:c.measureText(s0).width>TW?wrapPx(s0,TW,'tm','500',sz):[s0]};});
+  const nl=tl.reduce((a,o)=>a+o.l.length,0),H=Math.max(ny+88,ty+Math.max(nl-1,0)*C.lh+48)+dy;
+  cv.width=W;cv.height=H;
+  c.textBaseline='alphabetic';
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+
+  /* Kepala: nama usaha, alamat, telepon (rata tengah), lalu judul */
+  const hw=BR-M,addr=tidyAddr(T('addr')||DB.settings.address)||NOTA_ADDR,tel=T('tel')||String(DB.settings.phone||'').trim()||NOTA_PHONE;
+  const lg=T('nm');
+  let ls=px('nm',62),lsp=Math.round(ls*0.05);
+  for(;ls>20;ls-=1){lsp=Math.round(ls*0.05);sp(lsp);setF('nm','700',ls);if(c.measureText(lg).width-lsp<=hw)break;}
+  setF('nm','700',ls);sp(lsp);txt(lg,W/2+lsp/2,92,BL,'center','nm');sp(0);
+  const tag=T('tg');
+  if(tag){
+    F('tg','700',22);sp(1.5);const tgw=c.measureText(tag).width;txt(tag,W/2+0.75,128,BL,'center','tg');sp(0);
+    const g1=W/2-tgw/2-24,g2=W/2+tgw/2+24;
+    if(g1-170>=M){line(g1-170,121,g1,121,2,BL);line(g2,121,g2+170,121,2,BL);}
+  }
+  const pa=T('al')+' '+addr,pt=T('tl')+' '+tel,sep='   |   ';
+  let hs=px('ad',23);const hmin=Math.min(hs,Math.max(6,Math.round(14*sc*C.st.ad.z/100)));
+  for(;hs>hmin;hs-=1){setF('ad','600',hs);if(c.measureText(pa+sep+pt).width<=hw)break;}
+  setF('ad','600',hs);const wa=c.measureText(pa).width,ws=c.measureText(sep).width,wt2=c.measureText(pt).width,x0=W/2-(wa+ws+wt2)/2;
+  txt(pa,x0,166,BL,'left','ad');txt(sep,x0+wa,166,GRIDC,'left','ad',1);txt(pt,x0+wa+ws,166,BL,'left','ad');
+  line(M,192,BR,192,4,BL);line(M,200,BR,200,1.5,BL);
+  const ttl=T('ti');F('ti','700',46);txt(ttl,W/2,268,BL,'center','ti');
+  const tw=c.measureText(ttl).width;if(ttl)line(W/2-tw/2,284,W/2+tw/2,284,4,BL);
+
+  /* Data pemesan */
+  const colX=M+246,valX=M+270,hpX=1100,hvX=1170;
+  const lab=(t,y)=>{fit(t,colX-M,'lb','700',30,16);txt(t,M,y,BL,'left','lb');txt(':',colX,y,BL,'left','lb');};
+  const fieldTxt=(v,x1,x2,y)=>{dots(x1,x2,y+9);if(v){fit(v,x2-x1-12,'vl','600',30,18);txt(v,x1+6,y,INK,'left','vl');}};
+  lab(T('l1'),334);fieldTxt(d.pemesan,valX,hpX-26,334);F('lb','700',30);txt(T('l4'),hpX,334,BL,'left','lb');fieldTxt(d.hp,hvX,BR,334);
+  lab(T('l2'),390);fieldTxt(notaDate(d),valX,hpX-26,390);F('lb','700',30);txt(T('l5'),hpX,390,BL,'left','lb');fieldTxt(d.jam,hvX,BR,390);
+  lab(T('l3'),446);
+  const amb=String(d.ambil||'').replace(/\s*\n\s*/g,', ').trim();
+  let al=[],as=30;
+  if(amb){for(as=30;as>=20;as-=2){al=wrap(amb,BR-valX-12,'vl','600',as);if(al.length<=2)break;}al=al.slice(0,2);}
+  dots(valX,BR,455);dots(valX,BR,511);
+  if(al[0]){F('vl','600',as);txt(al[0],valX+6,446,INK,'left','vl');}
+  if(al[1]){F('vl','600',as);txt(al[1],valX+6,502,INK,'left','vl');}
+  /* Kolom tambahan di data pemesan */
+  C.fld.forEach((lb,i)=>{const y=502+56*(i+1);lab(lb,y);fieldTxt(String((d.xf||[])[i]||'').trim(),valX,BR,y);});
+
+  c.save();c.translate(0,dy);
+  /* Tabel armada, tujuan, dan biaya */
+  c.lineWidth=3;c.strokeStyle=BL;c.setLineDash([]);c.strokeRect(M,T0,BR-M,T1-T0);
+  [254,424,BX].forEach(x=>line(x,T0,x,T1,3,BL));
+  line(M,T0+HH,BX,T0+HH,3,BL);
+  for(let i=1;i<6;i++)line(M,T0+HH+RH*i,BX,T0+HH+RH*i,3,BL);
+  fit(T('h1'),254-M-12,'th','700',30,14);txt(T('h1'),(M+254)/2,T0+39,BL,'center','th');
+  fit(T('h2'),424-254-12,'th','700',28,14);txt(T('h2'),339,T0+39,BL,'center','th');
+  fit(T('h3'),BX-424-12,'th','700',32,14);txt(T('h3'),(424+BX)/2,T0+40,BL,'center','th');
+  for(let i=0;i<6;i++){
+    const y=T0+HH+RH*i,by=y+RH/2+10;
+    const seat=i<5?C.arm[i]:(d.seat6||'');
+    if(seat){fit(seat,162,'ar','700',30,16);txt(seat,M+14,by,i<5?BL:INK,'left','ar');}
+    const n=Number(d.n[i])>0?String(Number(d.n[i])):'';
+    if(n){F('td','700',32);txt(n,339,by,INK,'center','td');}
+    F('td','700',28);txt((i+1)+'.',444,by,BL,'left','td');
+    if(d.tuj[i]){fit(d.tuj[i],BX-424-90,'td','600',28,14);txt(d.tuj[i],490,by,INK,'left','td');}
+  }
+  const k=notaCalc(d),bx=BX+24,ys=[82,174,266,358].map(v=>T0+Math.round((T1-T0)*v/406));
+  const item=(lb,y)=>{F('cl','700',27);txt(lb,bx,y,BL,'left','cl');const w=c.measureText(lb).width;txt(T('cr'),bx+w+14,y,BL,'left','cl');return bx+w+14+c.measureText(T('cr')).width+10;};
+  const val=(v,x1,x2,y)=>{dots(x1,x2,y+9);if(v){fit(v,x2-x1-12,'cv','700',28,16);txt(v,x1+6,y,INK,'left','cv');}};
+  let sx=item(T('c1'),ys[0]);val(num(k.sewa),sx,1496,ys[0]);
+  F('cl','700',27);txt(T('cx'),1508,ys[0],BL,'left','cl');dots(1530,1592,ys[0]+9);
+  if(k.qty>0){F('cv','700',28);txt(String(k.qty),1561,ys[0],INK,'center','cv');}
+  F('cl','700',27);txt(T('cu'),1604,ys[0],BL,'left','cl');
+  sx=item(T('c2'),ys[1]);val(num(k.total),sx,BR-24,ys[1]);
+  sx=item(T('c3'),ys[2]);val(num(k.dp),sx,BR-24,ys[2]);
+  sx=item(T('c4'),ys[3]);val(k.total>0?num(k.sisa)||'0':'',sx,BR-24,ys[3]);
+
+  /* Syarat dan tanda tangan */
+  let li=0;tl.forEach(o=>{setF('tm','500',o.s);o.l.forEach(s=>{txt(s,M,ty+li*C.lh,INK,'left','tm');li++;});});
+  F('sg','700',26);txt(T('sj'),1150,ty,BL,'center','sg');
+  const kosong=!(d.pemesan||d.hp||d.tgl||d.tgl2||d.jam||d.ambil||d.seat6||d.sewa||d.qty||d.total||d.dp||d.n.some(x=>Number(x)>0)||d.tuj.some(x=>String(x||'').trim()));
+  if(kosong)dots(1380,1660,ty+4);
+  else if(d.ttd){fit(d.ttd,310,'sg','700',26,15);txt(d.ttd,1520,ty,BL,'center','sg');}
+  const sig=(cx,nm)=>{
+    const x1=cx-140,x2=cx+140;F('sg','600',30);txt('(',x1,ny,BL,'left','sg');txt(')',x2,ny,BL,'right','sg');dots(x1+16,x2-16,ny+4);
+    if(nm){fit(nm,x2-x1-56,'sg','700',26,14);txt(nm,cx,ny-6,INK,'center','sg');}
+  };
+  sig(1150,d.pemesan);sig(1520,d.ttdR);
+  c.restore();
+
+  /* Teks tambahan (posisi dalam persen dari lebar dan tinggi nota) */
+  C.ex.forEach(e=>{
+    if(!String(e.t).trim())return;
+    const X=W*e.x/100,Y=H*e.y/100,al2=e.al==='l'?'left':e.al==='r'?'right':'center';
+    F(e,'600',28);const lh=Math.round(LP*1.3);
+    e.t.split('\n').forEach((s,i)=>{if(s.trim()){F(e,'600',28);txt(s,X,Y+i*lh,INK,al2,e);}});
+  });
+}
+
+function openNota(p){
+  p=Object.assign(notaBlank(),p||{});
+  const NC=notaNorm(DB.settings.nota);
+  const rows=[0,1,2,3,4,5].map(i=>`<div class="nrow"><div class="nrow-h">${i<5?`<b>${esc(NC.arm[i]||('Baris '+(i+1)))}</b>`:`<input name="seat6" value="${esc(p.seat6)}" placeholder="Jenis armada lain (opsional)" aria-label="Jenis armada lain">`}<small class="mute">Baris ${i+1}</small></div>
+    <div class="nrow-g">${fld('Jumlah bus',`<input name="n${i}" type="number" inputmode="numeric" min="0" step="1" value="${esc(p.n[i])}" placeholder="0">`)}${fld('Tujuan '+(i+1),inp('t'+i,p.tuj[i],'placeholder="Kota atau lokasi tujuan"'))}</div></div>`).join('');
+  const body=`<div id="nf">
+    <div class="seg nota-seg" role="tablist" aria-label="Tampilan nota"><button type="button" class="on" data-act="nota-tab" data-v="form">Isi data</button><button type="button" data-act="nota-tab" data-v="prev">Pratinjau</button></div>
+    <div id="nf-form">
+      <div class="grid2">${fld('Pemesan',inp('pemesan',p.pemesan,'autocomplete="off"'))}${fld('No. HP',inp('hp',p.hp,'type="tel" inputmode="tel"'))}</div>
+      <div class="grid2">${fld('Hari / tanggal',inp('tgl',p.tgl,'type="date"'))}${fld('Sampai tanggal (opsional)',inp('tgl2',p.tgl2,'type="date"'))}</div>
+      ${fld('Jam',inp('jam',p.jam,'placeholder="Contoh: 07.00"'))}
+      ${fld('Pengambilan',`<textarea name="ambil" rows="2" placeholder="Alamat penjemputan">${esc(p.ambil)}</textarea>`)}
+      ${NC.fld.map((l,i)=>fld(esc(l||('Kolom '+(i+1))),inp('xf'+i,(p.xf||[])[i],'autocomplete="off"'))).join('')}
+      <p class="nota-sec">Armada dan tujuan</p>${rows}
+      <p class="nota-sec">Biaya</p>
+      <div class="grid2">${fld('Harga sewa per bus (Rp)',money('sewa',p.sewa))}${fld('Jumlah bus',`<input name="qty" type="number" inputmode="numeric" min="0" step="1" value="${esc(p.qty)}" placeholder="Otomatis">`,'Kosong: dijumlah dari kolom Jumlah bus.')}</div>
+      <div class="grid2">${fld('Total (Rp)',money('total',p.total),'Kosong: otomatis harga x jumlah bus.')}${fld('Uang muka (Rp)',money('dp',p.dp))}</div>
+      <p class="nota-sisa" id="nf-sisa"></p>
+      <p class="nota-sec">Penutup</p>
+      <div class="grid2">${fld('Kota dan tanggal surat',inp('ttd',p.ttd))}${fld('Nama pihak penyedia (opsional)',inp('ttdR',p.ttdR))}</div>
+    </div>
+    <div id="nf-prev" class="nota-prev" hidden><canvas id="nf-cv" aria-label="Pratinjau nota"></canvas><small class="mute" style="display:block;margin-top:8px">Alamat dan nomor telepon di bagian atas nota diambil dari Pengaturan, Profil usaha. Font, tulisan, ukuran, dan kolom nota diatur di Pengaturan, Nota.</small></div>
+  </div>`;
+  openModal({title:'Nota Surat Perjanjian Tour',wide:true,body:body,
+    footer:`<button class="btn" data-act="close-modal">Tutup</button><button class="btn" data-act="nota-png">${icon('download',16)} Foto</button><button class="btn primary dlg-main" data-act="nota-pdf">${icon('download',16)} PDF</button>`,
+    onMount:dlg=>{
+      const root=$('#nf',dlg);
+      const sync=()=>{
+        const c=notaCalc(notaRead(root));
+        $('#nf-sisa',root).innerHTML=c.total>0?`Total <b>${rp(c.total)}</b>, uang muka <b>${rp(c.dp)}</b>, sisa tagihan <b>${rp(c.sisa)}</b>`:'Isi harga sewa dan jumlah bus untuk menghitung total.';
+        if(!$('#nf-prev',root).hidden)notaPreview();
+      };
+      root.addEventListener('input',sync);sync();
+    }});
+}
+async function notaPreview(){
+  const root=$('#nf');if(!root)return;
+  const logo=await notaReady(),r=$('#nf');if(!r)return;
+  notaDraw($('#nf-cv',r),notaRead(r),logo);
+}
+async function notaCanvas(){
+  const root=$('#nf');if(!root)return null;
+  const d=notaRead(root),logo=await notaReady(),cv=document.createElement('canvas');
+  notaDraw(cv,d,logo);return{cv:cv,d:d};
+}
+function notaName(d,ext){
+  const s=String(d.pemesan||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+  return 'nota-'+(s||'tour')+'-'+(d.tgl||toD(new Date()))+'.'+ext;
+}
+function notaSave(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+actions['nota-open']=()=>openNota();
+actions['nota-for-booking']=d=>{const b=getB(d.id);if(!b)return;openNota(notaPreset(b));};
+actions['nota-tab']=d=>{
+  const r=$('#nf');if(!r)return;
+  const prev=d.v==='prev';
+  $('#nf-form',r).hidden=prev;$('#nf-prev',r).hidden=!prev;
+  $$('.nota-seg button',r).forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));
+  if(prev)notaPreview();
+};
+actions['nota-png']=async()=>{
+  const r=await notaCanvas();if(!r)return;
+  r.cv.toBlob(b=>{if(!b){toast('Gagal membuat foto nota.','bad');return;}notaSave(b,notaName(r.d,'png'));toast('Foto nota diunduh.');},'image/png');
+};
+actions['nota-pdf']=async()=>{
+  if(!(window.jspdf&&window.jspdf.jsPDF)){toast('Pustaka PDF belum termuat. Periksa koneksi internet.','bad');return;}
+  const r=await notaCanvas();if(!r)return;
+  const C=notaNorm(DB.settings.nota),cw=r.cv.width,ch=r.cv.height,P={a5l:[210,148],a4l:[297,210],a4p:[210,297]}[C.paper];
+  let pw=210,ph=Math.round(210*ch/cw*10)/10,w=pw,h=ph,x=0,y=0;
+  if(P){pw=P[0];ph=P[1];const k=Math.min(pw/cw,ph/ch);w=cw*k;h=ch*k;x=(pw-w)/2;y=C.paper==='a4p'?0:(ph-h)/2;}
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:[pw,ph],orientation:pw>=ph?'landscape':'portrait'});
+  doc.addImage(r.cv.toDataURL('image/jpeg',0.95),'JPEG',x,y,w,h,undefined,'FAST');
+  doc.save(notaName(r.d,'pdf'));toast('PDF nota diunduh.');
+};
+/* ---------- Pengaturan > Nota: pratinjau, input, aksi ---------- */
+function notaSample(){
+  const p=notaBlank();
+  Object.assign(p,{pemesan:'Budi Santoso',hp:'0812-3456-7890',tgl:toD(new Date()),tgl2:'',jam:'07.00',ambil:'Jl. Contoh No. 12, Ponorogo',seat6:'',sewa:3500000,qty:2,total:'',dp:1000000,xf:['Contoh isi','Contoh isi','Contoh isi','Contoh isi']});
+  p.n[0]=1;p.tuj[0]='Bali';p.n[3]=1;p.tuj[3]='Yogyakarta';
+  return p;
+}
+let _npT=0;
+function notaPrevDraw(){
+  if(!document.getElementById('np-cv'))return;
+  clearTimeout(_npT);
+  _npT=setTimeout(async()=>{
+    await notaReady();
+    const el=document.getElementById('np-cv');if(!el)return;
+    try{notaDraw(el,notaSample(),null,DB.settings.nota);}catch(e){console.error(e);}
+  },30);
+}
+function nSet(path,val){
+  const p=path.split('.');let o=DB.settings.nota;
+  for(let i=0;i<p.length-1;i++){if(o[p[i]]==null||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]];}
+  o[p[p.length-1]]=val;
+}
+function nOnInput(ev){
+  const t=ev.target;if(!DB||!t||!t.dataset||!t.dataset.nota)return;
+  if(!DB.settings.nota||!DB.settings.nota.st)DB.settings.nota=notaNorm(DB.settings.nota);
+  let v=t.value;
+  if(t.type==='checkbox')v=t.checked?1:0;
+  else if(t.type==='range'||t.type==='number'||(t.tagName==='SELECT'&&/^\d+$/.test(v)))v=Number(v);
+  nSet(t.dataset.nota,v);
+  if(t.type==='range'){const nv=t.parentNode.querySelector('.nv');if(nv)nv.textContent=t.value+(t.dataset.u||'');}
+  saveSoon();notaPrevDraw();
+}
+document.addEventListener('input',nOnInput);
+document.addEventListener('change',nOnInput);
+document.addEventListener('change',ev=>{
+  const t=ev.target;if(!t||t.id!=='imp-nota')return;
+  const f=t.files&&t.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||d.type!=='rental-nota'||!d.nota||typeof d.nota!=='object')throw new Error('x');DB.settings.nota=notaNorm(d.nota);save();render();toast('Pengaturan nota berhasil dipakai.');}catch(e){toast('File pengaturan nota tidak valid.','bad');}};
+  rd.readAsText(f);t.value='';
+});
+const nList=(k,max,mk,msg)=>()=>{const n=DB.settings.nota[k];if(n.length>=max){toast(msg,'bad');return;}n.push(mk());save();render();};
+actions['nota-term-add']=nList('terms',20,()=>'','Maksimal 20 baris syarat.');
+actions['nota-fld-add']=nList('fld',4,()=>'Kolom baru','Maksimal 4 kolom tambahan.');
+actions['nota-ex-add']=nList('ex',8,()=>({t:'Teks baru',x:50,y:50,z:100,al:'c',f:'',w:0,i:0,u:0,c:''}),'Maksimal 8 teks tambahan.');
+actions['nota-term-del']=d=>{DB.settings.nota.terms.splice(Number(d.i),1);save();render();};
+actions['nota-fld-del']=d=>{DB.settings.nota.fld.splice(Number(d.i),1);save();render();};
+actions['nota-ex-del']=d=>{DB.settings.nota.ex.splice(Number(d.i),1);save();render();};
+actions['nota-gr']=d=>{DB.settings.nota.st[d.g]=notaNorm({}).st[d.g];save();render();toast('Gaya tulisan dikembalikan.');};
+actions['nota-reset']=async()=>{if(!await ask('Kembalikan pengaturan nota?','Font, teks, gaya, ukuran, jarak, kolom tambahan, dan teks tambahan kembali ke bawaan.','Kembalikan'))return;DB.settings.nota=notaNorm({});save();render();toast('Pengaturan nota dikembalikan.');};
+actions['nota-export']=()=>{download('pengaturan-nota-'+toD(new Date())+'.json',JSON.stringify({type:'rental-nota',v:1,nota:DB.settings.nota},null,2),'application/json');toast('File pengaturan nota diunduh.');};
+actions['nota-import']=()=>{const f=$('#imp-nota');if(f)f.click();};
+
+function notaPane(H){
+  const row=H.row,gh=H.gh,body=H.body,sx=H.sx,btn=H.btn,sw=H.sw,C=notaNorm(DB.settings.nota);
+  const WL=[[0,'Bawaan'],[400,'Normal'],[500,'Sedang'],[600,'Tebal'],[700,'Lebih tebal'],[800,'Paling tebal']];
+  const sel=(p,list,cur)=>`<select data-nota="${p}" aria-label="${esc(p)}">${list.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(cur)?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+  const GRP=[['Tanpa internet',x=>x[2]===undefined],['Sans-serif (perlu internet)',x=>x[2]!==undefined&&x[1]==='s'],['Serif (perlu internet)',x=>x[2]!==undefined&&x[1]==='f'],['Mesin tik dan kode (perlu internet)',x=>x[2]!==undefined&&x[1]==='m'],['Tulisan tangan dan hias (perlu internet)',x=>x[2]!==undefined&&x[1]==='h']];
+  const fsel=(p,cur,auto)=>`<select data-nota="${p}" aria-label="Jenis font">${auto?`<option value="" ${cur?'':'selected'}>${auto}</option>`:''}${GRP.map(g=>`<optgroup label="${g[0]}">${NFONTS.filter(x=>g[1](x)).map(x=>`<option value="${esc(x[0])}" ${cur===x[0]?'selected':''}>${esc(x[0])}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const rg=(p,v,a,b,s,u)=>`<input class="rng" style="width:170px" type="range" min="${a}" max="${b}" step="${s}" value="${v}" data-nota="${p}" data-u="${u}" aria-label="${esc(p)}"><b class="nv">${v}${u}</b>`;
+  const cp=(p,v)=>`<input type="color" data-nota="${p}" value="${v}" aria-label="Warna">`;
+  const tf=(k,label)=>fld(esc(label),`<input data-nota="tx.${k}" type="text" autocomplete="off" value="${esc(C.tx[k]||NTX[k])}" placeholder="${esc(NTX[k]||'Ambil dari Profil usaha')}">`);
+  const del=(act,i,label)=>`<button class="iconbtn flat" data-act="${act}" data-i="${i}" aria-label="${label}">${icon('trash',17)}</button>`;
+  const ln='display:flex;gap:8px;align-items:flex-start;margin-bottom:8px';
+  const dcol={vl:1,td:1,cv:1,tm:1};
+  const grp=NGR.map(g=>{
+    const o=C.st[g[0]],k='st.'+g[0];
+    return sx('ng_'+g[0],g[1],esc((o.f||'Font nota')+', '+o.z+'%'),
+      row('Jenis font','',fsel(k+'.f',o.f,'Ikuti font nota'))+row('Ketebalan','',sel(k+'.w',WL,o.w))+row('Ukuran','',rg(k+'.z',o.z,40,250,5,'%'))
+      +row('Miring','',sw(`data-nota="${k}.i"`,o.i,'Miring'))+row('Garis bawah','',sw(`data-nota="${k}.u"`,o.u,'Garis bawah'))
+      +row('Warna','',cp(k+'.c',o.c||(dcol[g[0]]?C.ink:C.bl)))+row('Kembalikan gaya grup ini','',btn('nota-gr','Reset','',`data-g="${g[0]}"`)));
+  }).join('');
+  const ex=C.ex.map((e,i)=>{const k='ex.'+i;
+    return sx('ne_'+i,'Teks tambahan '+(i+1),esc(e.t.split('\n')[0]||'Kosong'),
+      body(fld('Isi teks',`<textarea data-nota="${k}.t" rows="2">${esc(e.t)}</textarea>`,'Tekan Enter untuk baris baru.'))
+      +row('Posisi mendatar','Dari kiri ke kanan nota.',rg(k+'.x',e.x,0,100,1,'%'))+row('Posisi tegak','Dari atas ke bawah nota.',rg(k+'.y',e.y,0,100,1,'%'))
+      +row('Ukuran','',rg(k+'.z',e.z,40,300,5,'%'))+row('Rata teks','Titik posisi ada di kiri, tengah, atau kanan teks.',sel(k+'.al',[['l','Kiri'],['c','Tengah'],['r','Kanan']],e.al))
+      +row('Jenis font','',fsel(k+'.f',e.f,'Ikuti font nota'))+row('Ketebalan','',sel(k+'.w',WL,e.w))
+      +row('Miring','',sw(`data-nota="${k}.i"`,e.i,'Miring'))+row('Garis bawah','',sw(`data-nota="${k}.u"`,e.u,'Garis bawah'))
+      +row('Warna','',cp(k+'.c',e.c||C.ink))+row('Hapus teks ini','',btn('nota-ex-del','Hapus','danger',`data-i="${i}"`)));
+  }).join('');
+  return `<div class="sprev"><div class="nota-prev"><canvas id="np-cv" aria-label="Pratinjau nota"></canvas></div></div><div class="scard">
+    ${body('<p class="txhint">Pratinjau memakai data contoh dan langsung berubah saat Anda mengatur. Font tambahan dimuat dari Google Fonts, jadi perlu internet saat pertama dipakai. Tanpa internet, nota memakai font cadangan.</p>')}
+    ${gh('Font dan ukuran')}
+    ${row('Font nota','Dipakai untuk semua tulisan di nota.',fsel('font',C.font))}
+    ${row('Font nama usaha','Judul besar di kepala nota.',fsel('hfont',C.hfont))}
+    ${row('Ukuran semua tulisan','Memperbesar atau memperkecil semua tulisan sekaligus.',rg('scale',C.scale,50,200,5,'%'))}
+    ${row('Warna garis dan judul','Garis, kotak tabel, dan tulisan berwarna.',cp('bl',C.bl))}
+    ${row('Warna isi tulisan','Nama, tanggal, tujuan, dan angka yang diisi.',cp('ink',C.ink))}
+    ${row('Ukuran kertas PDF','Foto nota selalu mengikuti tinggi nota.',sel('paper',[['a5l','A5 landscape (bawaan)'],['a4l','A4 landscape'],['a4p','A4 portrait'],['auto','Ikuti tinggi nota']],C.paper))}
+    ${gh('Jarak baris')}
+    ${row('Jarak antar baris syarat','Jarak tiap baris syarat dan ketentuan.',rg('lh',C.lh,16,80,1,'px'))}
+    ${row('Tinggi baris tabel armada','Tabel dan kotak biaya ikut menyesuaikan.',rg('rh',C.rh,40,100,1,'px'))}
+    ${gh('Gaya dan ukuran tiap tulisan')}
+    ${body('<p class="txhint">Atur font, ketebalan, ukuran, miring, garis bawah, dan warna untuk setiap kelompok tulisan di nota.</p>')}
+    ${grp}
+    ${gh('Ubah tulisan di nota')}
+    ${body(`<p class="txhint">Kosongkan kolom untuk memakai tulisan bawaan.</p>
+      <div class="grid2">${tf('nm','Nama usaha')}${tf('tg','Keterangan di bawah nama')}</div>
+      <div class="grid2">${tf('addr','Alamat (kosong: dari Profil usaha)')}${tf('tel','Telepon (kosong: dari Profil usaha)')}</div>
+      <div class="grid2">${tf('al','Label alamat')}${tf('tl','Label telepon')}</div>${tf('ti','Judul nota')}
+      <div class="grid2">${tf('l1','Label baris 1')}${tf('l2','Label baris 2')}</div><div class="grid2">${tf('l3','Label baris 3')}${tf('l4','Label HP')}</div>${tf('l5','Label jam')}
+      <div class="grid2">${tf('h1','Judul kolom 1')}${tf('h2','Judul kolom 2')}</div>${tf('h3','Judul kolom 3')}
+      <div class="grid2">${[0,1,2,3,4].map(i=>fld('Nama armada '+(i+1),`<input data-nota="arm.${i}" type="text" autocomplete="off" value="${esc(C.arm[i])}">`)).join('')}</div>
+      <div class="grid2">${tf('c1','Label biaya 1')}${tf('c2','Label biaya 2')}</div><div class="grid2">${tf('c3','Label biaya 3')}${tf('c4','Label biaya 4')}</div>
+      <div class="grid2">${tf('cr','Mata uang')}${tf('cx','Tanda kali')}</div><div class="grid2">${tf('cu','Satuan')}${tf('sj','Tulisan tanda tangan')}</div>`)}
+    ${gh('Syarat dan ketentuan')}
+    ${body(C.terms.map((t,i)=>`<div style="${ln}"><textarea data-nota="terms.${i}" rows="2" style="flex:1" aria-label="Syarat ${i+1}">${esc(t)}</textarea>${del('nota-term-del',i,'Hapus syarat '+(i+1))}</div>`).join('')+btn('nota-term-add',icon('plus',15)+' Tambah syarat'))}
+    ${gh('Kolom tambahan')}
+    ${body('<p class="txhint">Kolom tambahan muncul di bawah Pengambilan dan bisa diisi saat membuat nota. Contoh: No. Polisi, Nama Driver.</p>'+C.fld.map((l,i)=>`<div style="${ln}"><input data-nota="fld.${i}" type="text" autocomplete="off" style="flex:1" value="${esc(l)}" aria-label="Nama kolom ${i+1}">${del('nota-fld-del',i,'Hapus kolom '+(i+1))}</div>`).join('')+btn('nota-fld-add',icon('plus',15)+' Tambah kolom'))}
+    ${gh('Teks tambahan')}
+    ${body('<p class="txhint">Tambahkan tulisan bebas di nota, misalnya nomor rekening atau catatan. Atur posisinya dengan penggeser.</p>')}
+    ${ex}
+    ${body(btn('nota-ex-add',icon('plus',15)+' Tambah teks'))}
+    ${gh('Simpan dan pindahkan')}
+    ${row('Simpan pengaturan nota ke file','Font, teks, gaya, dan kolom nota disimpan sebagai file .json.',btn('nota-export',icon('download',15)+' Simpan'))}
+    ${row('Pakai pengaturan nota dari file','Pilih file pengaturan nota yang pernah disimpan.',btn('nota-import',icon('upload',15)+' Pilih file')+'<input type="file" id="imp-nota" accept="application/json,.json" hidden>')}
+    ${row('Kembalikan nota bawaan','Semua pengaturan nota kembali ke bawaan.',btn('nota-reset','Reset nota','danger'))}
+  </div>`;
+}
+
+
+/* =========================================================
    Mulai
 ========================================================= */
 (async function init(){
   let d=null;
   try{d=await Store.load();}catch(e){}
   DB=(d&&Array.isArray(d.vehicles)&&Array.isArray(d.bookings))?mergeDefaults(d):seed();
+  DB.meta=DB.meta||{seq:0};DB.meta.notaAddr=1;
   save();render();registerSW();Sync.start();
   try{const q=new URLSearchParams(location.search).get('booking');if(q)setTimeout(()=>Auth.open(q),400);}catch(e){}
   setInterval(tick,30000);setTimeout(tick,2500);
