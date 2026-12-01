@@ -1436,6 +1436,30 @@ img,svg{max-width:100%}
 .srow .ctl input[type=color]{width:46px;height:34px;padding:2px;border-radius:8px;cursor:pointer}
 .srow .ctl select{max-width:100%}
 .sx .sbody .srow:first-child{border-top:0}
+
+/* ===== Banner utama: ringkas dan sederhana ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-content:stretch;gap:14px;padding:18px 16px}
+.hero::after{content:none}
+.hero-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hero h2{font-size:clamp(21px,1.4vw + 17px,28px);line-height:1.15}
+.hero p{margin:5px 0 0;max-width:none;font-size:14px;line-height:1.45;opacity:.9}
+.hero .acts{display:flex;flex-wrap:wrap;gap:8px;width:auto}
+.hero .acts .btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;font-size:14px;white-space:nowrap}
+.hero .acts .btn.inv{flex:1 1 100%;font-size:15px}
+.hero-tbl{display:block;flex:none;max-width:none}
+.ht-cap{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;opacity:.88}
+.ht-grid{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:calc(14px*var(--rs,1));background:rgba(255,255,255,.14);background:color-mix(in srgb,currentColor 13%,transparent);border:1px solid rgba(255,255,255,.22);border:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.ht-c{display:flex;flex-direction:column;gap:2px;min-width:0;padding:11px 14px}
+.ht-c:nth-child(even){border-left:1px solid rgba(255,255,255,.18);border-left:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.ht-c:nth-child(n+3){border-top:1px solid rgba(255,255,255,.18);border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.ht-c span{font-size:12px;line-height:1.25;opacity:.85}
+.ht-c b{font-size:15px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.ht-c.big b{font-size:clamp(16px,4.6vw,19px)}
+@media (min-width:1000px){
+  .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:32px;padding:26px 30px}
+  .hero .acts .btn,.hero .acts .btn.inv{flex:0 0 auto}
+  .ht-c{padding:14px 18px}.ht-c span{font-size:13px}.ht-c b{font-size:17px}.ht-c.big b{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -2494,8 +2518,8 @@ function vDashboard(){
   const running=DB.bookings.filter(b=>eff(b)==='berjalan'),over=running.filter(overdue).length;
   const soon=DB.bookings.filter(b=>eff(b)==='terjadwal'&&pd(b.start)-Date.now()<7*864e5).length;
   const hr=now.getHours(),greet=TX('greet_'+(hr<11?1:hr<15?2:hr<18?3:4));
-  let msg=(running.length?`${running.length} armada sedang di jalan`:'Tidak ada armada di jalan saat ini')+` dan ${soon} jadwal akan mulai dalam 7 hari ke depan.`;
-  if(over)msg+=` ${over} jadwal sudah lewat dan perlu ditandai selesai.`;
+  let msg=(running.length?`${running.length} armada di jalan`:'Tidak ada armada di jalan')+`, ${soon} jadwal mulai dalam 7 hari.`;
+  if(over)msg+=` ${over} jadwal lewat, perlu ditandai selesai.`;
   const delta=(cur,prev,inv)=>{if(!prev)return '<small class="mute">Belum ada data bulan lalu</small>';const p=Math.round((cur-prev)/Math.abs(prev)*100),good=inv?p<=0:p>=0;return `<small class="${good?'pos':'neg'}">${icon(p>=0?'arrowUp':'arrowDown',13)} ${Math.abs(p)}% dari bulan lalu</small>`;};
   const upcoming=DB.bookings.filter(b=>eff(b)==='terjadwal').sort((a,b)=>pd(a.start)-pd(b.start)).slice(0,5);
   const runningList=running.sort((a,b)=>pd(a.end)-pd(b.end));
@@ -2503,13 +2527,11 @@ function vDashboard(){
   const monthTx=DB.transactions.filter(t=>{const d=pd(t.date);return d>=m0&&d<m1&&!t.hold;});
   return `
   ${notifBanner()}
-  <div class="hero"><div><h2>${esc(greet)}, ${esc(DB.settings.brand)}</h2><p>${esc(msg)}</p></div>
-    <div class="acts"><button class="btn inv" data-act="new-booking">${icon('plus',17)} ${esc(TX('hero_b1'))}</button><button class="btn ghost-inv" data-act="new-tx" data-type="out">${icon('wallet',17)} ${esc(TX('hero_b2'))}</button><button class="btn ghost-inv" data-act="nota-open">${icon('receipt',17)} Buat nota</button></div>
-    <div class="hero-tbl" role="table" aria-label="Ringkasan keuangan ${MONTHS[now.getMonth()]}"><div class="ht-cap">Ringkasan ${MONTHS[now.getMonth()]}</div>
-      <div class="ht-box" role="row"><span class="ht-l">${icon('arrowUp',17)} Pengeluaran</span><b>${rp(exp)}</b></div>
-      <div class="ht-box" role="row"><span class="ht-l">${icon('arrowDown',17)} Pemasukan</span><b>${rp(inc)}</b></div>
-      <div class="ht-box" role="row"><span class="ht-l">${icon('car',17)} Pemasukan Xenia</span><b>${rp(HF[1].inc)}</b></div>
-      <div class="ht-box" role="row"><span class="ht-l">${icon('car',17)} Pemasukan Innova Reborn</span><b>${rp(HF[0].inc)}</b></div></div></div>
+  <div class="hero"><div class="hero-main"><div><h2>${esc(greet)}, ${esc(DB.settings.brand)}</h2><p>${esc(msg)}</p></div>
+    <div class="acts"><button class="btn inv" data-act="new-booking">${icon('plus',17)} ${esc(TX('hero_b1'))}</button><button class="btn ghost-inv" data-act="new-tx" data-type="out">${icon('wallet',17)} ${esc(TX('hero_b2'))}</button><button class="btn ghost-inv" data-act="nota-open">${icon('receipt',17)} Buat nota</button></div></div>
+    <div class="hero-tbl" role="group" aria-label="Ringkasan keuangan ${MONTHS[now.getMonth()]}"><div class="ht-cap">Ringkasan ${MONTHS[now.getMonth()]}</div>
+      <div class="ht-grid"><div class="ht-c big"><span>Pemasukan</span><b>${rp(inc)}</b></div><div class="ht-c big"><span>Pengeluaran</span><b>${rp(exp)}</b></div>
+        <div class="ht-c"><span>Pemasukan Xenia</span><b>${rp(HF[1].inc)}</b></div><div class="ht-c"><span>Pemasukan Innova Reborn</span><b>${rp(HF[0].inc)}</b></div></div></div></div>
   <div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('calendar',18)} Kalender jadwal</h3><button class="btn sm" data-act="go-jadwal" data-tab="upcoming">Lihat jadwal</button></div>
     <div class="card-b">${calView(true)}</div></div>
   
