@@ -1979,7 +1979,7 @@ function dtField(label,name,val){
     <input type="hidden" data-p="d" value="${esc(d)}"></div>`;
 }
 
-function openDatePicker(cur,onPick){
+function openDatePicker(cur,onPick,onClear){
   const root=$('#dp-root'),today=toD(new Date());
   let v=cur?pd(cur):new Date();if(isNaN(v))v=new Date();
   let view=new Date(v.getFullYear(),v.getMonth(),1);
@@ -1991,7 +1991,7 @@ function openDatePicker(cur,onPick){
     root.innerHTML=`<div class="dpov"><div class="dp" role="dialog" aria-label="Pilih tanggal">
       <div class="dp-h"><button type="button" class="iconbtn" data-dp="prev" aria-label="Bulan sebelumnya">&lsaquo;</button><b>${MONTHS[m]} ${y}</b><button type="button" class="iconbtn" data-dp="next" aria-label="Bulan berikutnya">&rsaquo;</button></div>
       <div class="dp-w">${DAYS.map(x=>`<span>${x}</span>`).join('')}</div><div class="dp-g">${cells}</div>
-      <div class="dp-f"><button type="button" class="btn sm" data-dp="today">Hari ini</button><button type="button" class="btn sm" data-dp="close">Batal</button></div></div></div>`;
+      <div class="dp-f"><button type="button" class="btn sm" data-dp="today">Hari ini</button>${onClear?'<button type="button" class="btn sm" data-dp="clear">Kosongkan</button>':''}<button type="button" class="btn sm" data-dp="close">Batal</button></div></div></div>`;
   };
   root.onclick=ev=>{
     if(ev.target.classList.contains('dpov')){close();return;}
@@ -2001,6 +2001,7 @@ function openDatePicker(cur,onPick){
     if(a==='prev'){view=new Date(view.getFullYear(),view.getMonth()-1,1);draw();}
     else if(a==='next'){view=new Date(view.getFullYear(),view.getMonth()+1,1);draw();}
     else if(a==='today'){close();onPick(today);}
+    else if(a==='clear'&&onClear){close();onClear();}
     else if(a==='close')close();
   };
   draw();
@@ -4421,6 +4422,8 @@ function notaDraw(cv,d,logo,C0){
   });
 }
 
+/* Pilih tanggal nota memakai pemilih tanggal aplikasi (input date bawaan sering tidak muncul di Android) */
+const notaDay=(label,name,val)=>`<div class="fld" data-nd="${name}"><span>${label}</span><button type="button" class="dbtn" aria-label="${esc(label)} - pilih tanggal">${icon('calendar',18)}<b>${esc(fDay(val))}</b></button><input type="hidden" name="${name}" value="${esc(val||'')}"></div>`;
 function openNota(p){
   p=Object.assign(notaBlank(),p||{});
   const NC=notaNorm(DB.settings.nota);
@@ -4430,7 +4433,7 @@ function openNota(p){
     <div class="seg nota-seg" role="tablist" aria-label="Tampilan nota"><button type="button" class="on" data-act="nota-tab" data-v="form">Isi data</button><button type="button" data-act="nota-tab" data-v="prev">Pratinjau</button></div>
     <div id="nf-form">
       <div class="grid2">${fld('Pemesan',inp('pemesan',p.pemesan,'autocomplete="off"'))}${fld('No. HP',inp('hp',p.hp,'type="tel" inputmode="tel"'))}</div>
-      <div class="grid2">${fld('Hari / tanggal',inp('tgl',p.tgl,'type="date"'))}${fld('Sampai tanggal (opsional)',inp('tgl2',p.tgl2,'type="date"'))}</div>
+      <div class="grid2">${notaDay('Hari / tanggal','tgl',p.tgl)}${notaDay('Sampai tanggal (opsional)','tgl2',p.tgl2)}</div>
       ${fld('Jam',inp('jam',p.jam,'placeholder="Contoh: 07.00"'))}
       ${fld('Pengambilan',`<textarea name="ambil" rows="2" placeholder="Alamat penjemputan">${esc(p.ambil)}</textarea>`)}
       ${NC.fld.map((l,i)=>fld(esc(l||('Kolom '+(i+1))),inp('xf'+i,(p.xf||[])[i],'autocomplete="off"'))).join('')}
@@ -4454,6 +4457,13 @@ function openNota(p){
         if(!$('#nf-prev',root).hidden)notaPreview();
       };
       root.addEventListener('input',sync);sync();
+      root.addEventListener('click',ev=>{
+        const t=ev.target.closest&&ev.target.closest('.dbtn');if(!t)return;
+        ev.preventDefault();
+        const h=$('input[type="hidden"]',t.closest('[data-nd]'));
+        const setD=ds=>{h.value=ds;$('b',t).textContent=fDay(ds);sync();};
+        openDatePicker(h.value,setD,()=>setD(''));
+      });
     }});
 }
 async function notaPreview(){
