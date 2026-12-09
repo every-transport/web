@@ -2696,7 +2696,7 @@ function vGps(){
 
 const GPSP={t:0,map:null,mk:null,id:'',busy:false,lp:null,ro:null};
 const GPS_FALLBACK=[-7.65,111.33];
-const GPS_PROXIES=[u=>u,u=>'https://corsproxy.io/?'+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
+const GPS_PROXIES=[u=>u,u=>'https://corsproxy.io/?'+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),u=>'https://thingproxy.freeboard.io/fetch/'+u];
 function gpsFind(o,d){
   d=d||0;if(!o||typeof o!=='object'||d>6)return null;
   const k=Object.keys(o),g=(re)=>{const x=k.find(n=>re.test(n)&&isFinite(parseFloat(o[n])));return x?parseFloat(o[x]):null;};
@@ -2724,7 +2724,7 @@ function gpsLeaflet(){
 }
 async function gpsGet(src){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
-  try{const r=await fetch(src,{signal:ac.signal,credentials:'omit',cache:'no-store'});return await r.text();}finally{clearTimeout(t);}
+  try{const r=await fetch(src,{signal:ac.signal,credentials:'omit',cache:'no-store'});if(!r.ok)throw new Error('http'+r.status);return await r.text();}finally{clearTimeout(t);}
 }
 function gpsFetchPos(src){
   const tries=GPS_PROXIES.map(f=>gpsGet(f(src)).then(t=>{const p=gpsPos(t);if(!p)throw new Error('nopos');return p;}));
@@ -2755,13 +2755,23 @@ async function gpsRefresh(jump){
   try{
     const p=await gpsFetchPos(src);
     if(!$('#gps-map')||GPSP.id!==cur.id)return;
-    gpsSetLast(cur.id,p);gpsMark(p,cur.name,jump);
+    gpsFrameOff();gpsSetLast(cur.id,p);gpsMark(p,cur.name,jump);
     const d=new Date(),hh=('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2);
     gpsStatus('Diperbarui '+hh+' · <a href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener noreferrer">Google Maps</a>');
   }catch(e){
-    if($('#gps-st'))gpsStatus(GPSP.mk?'Posisi terakhir ditampilkan. Gagal memperbarui.':'Posisi belum terbaca otomatis. Ketuk Buka posisi mobil di bawah peta.',true);
+    if($('#gps-st')){
+      if(GPSP.mk)gpsStatus('Posisi terakhir ditampilkan. Gagal memperbarui.',true);
+      else{gpsFrameOn(src);gpsStatus('Menampilkan peta langsung dari Track Solid. Bila kosong, ketuk <b>Buka posisi mobil</b>.');}
+    }
   }finally{GPSP.busy=false;}
 }
+function gpsFrameOn(src){
+  const f=document.querySelector('.gps-frame');if(!f||f.querySelector('#gps-if'))return;
+  const i=document.createElement('iframe');i.id='gps-if';i.src=src;i.setAttribute('allow','geolocation');i.setAttribute('referrerpolicy','no-referrer');
+  i.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#fff';
+  f.insertBefore(i,f.querySelector('#gps-st'));
+}
+function gpsFrameOff(){const i=document.getElementById('gps-if');if(i)i.remove();}
 function gpsFix(){const m=GPSP.map;if(!m)return;[60,300,800,1600].forEach(ms=>setTimeout(()=>{try{if(GPSP.map===m)m.invalidateSize();}catch(e){}},ms));}
 async function gpsProbe(){
   const el=$('#gps-map');if(!el)return;
@@ -2772,7 +2782,7 @@ async function gpsProbe(){
     clearInterval(GPSP.t);
     if(GPSP.ro){try{GPSP.ro.disconnect();}catch(e){}}
     if(GPSP.map){try{GPSP.map.remove();}catch(e){}}
-    GPSP.mk=null;GPSP.busy=false;GPSP.id=cur.id;
+    gpsFrameOff();GPSP.mk=null;GPSP.busy=false;GPSP.id=cur.id;
     const last=gpsLast(cur.id);
     const m=L.map(el).setView(last?[last.lat,last.lng]:GPS_FALLBACK,last?16:12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
