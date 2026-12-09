@@ -1477,9 +1477,10 @@ img,svg{max-width:100%}
 .gps-bar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
 .gps-bar b{display:flex;align-items:center;gap:8px;font-size:15px}
 .gps-bar .gps-bt{display:flex;gap:8px;flex-wrap:wrap}
-.gps-frame{position:relative;height:calc(100vh - 330px);min-height:420px;background:var(--bg)}
+.gps-frame{position:relative;isolation:isolate;height:calc(100vh - 330px);min-height:420px;background:var(--bg)}
 .gps-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .gps-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:600;pointer-events:none;text-align:center;padding:20px}
+.gps-open{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:1100;box-shadow:0 6px 18px rgba(0,0,0,.28);white-space:nowrap}
 .gps-box.fs{position:fixed;inset:0;z-index:80;border-radius:0;display:flex;flex-direction:column}
 .gps-box.fs .gps-frame{height:auto;flex:1;min-height:0}
 .gps-help{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.5}
@@ -2683,9 +2684,10 @@ function vGps(){
           <button class="btn sm" data-act="gps-fs">${icon('layout',15)} Layar penuh</button>
           <a class="btn sm primary" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${icon('link',15)} Buka di tab baru</a>
         </div></div>
-      <div class="gps-note">${icon('alert',16)}<span>Peta kosong atau abu-abu? Itu tandanya Track Solid tidak mengizinkan tampil di dalam halaman lain. Ketuk <b>Buka di tab baru</b> untuk melihat posisi mobil.</span></div>
+      <div class="gps-note">${icon('alert',16)}<span>Peta kosong atau abu-abu? Itu tandanya Track Solid tidak mengizinkan tampil di dalam halaman lain. Ketuk <b>Buka posisi mobil</b> di bawah peta, posisi mobil langsung tampil.</span></div>
       <div class="gps-frame"><div class="gps-load">Memuat peta GPS…</div>
-        <iframe id="gps-if" title="Peta GPS ${esc(cur.name)}" src="${esc(src)}" allow="geolocation; fullscreen"></iframe></div>
+        <iframe id="gps-if" title="Peta GPS ${esc(cur.name)}" src="${esc(src)}" allow="geolocation; fullscreen"></iframe>
+        <a class="btn sm primary gps-open" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${icon('link',15)} Buka posisi mobil</a></div>
       <div class="gps-help">${icon('alert',16)}<span>Buka file ini di Chrome/Safari biasa, bukan di pratinjau aplikasi lain. Link share juga bisa kedaluwarsa, buat ulang di aplikasi Track Solid bila peta tidak muncul.</span></div>
     </div>`;
   }
@@ -2700,6 +2702,12 @@ function gpsFind(o,d){
   if(la!=null&&lo!=null&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo))return{lat:la,lng:lo};
   for(const n of k){const r=gpsFind(o[n],d+1);if(r)return r;}
   return null;
+}
+function gpsPos(txt){
+  try{const p=gpsFind(JSON.parse(txt));if(p)return p;}catch(e){}
+  const n=k=>{const m=new RegExp('\\b'+k+'["\']?\\s*[:=]\\s*["\']?(-?\\d{1,3}\\.\\d{3,})','i').exec(String(txt||''));return m?parseFloat(m[1]):null;};
+  const la=n('(?:lat|latitude)'),lo=n('(?:lng|lon|long|longitude)');
+  return la!=null&&lo!=null&&Math.abs(la)<=90&&Math.abs(lo)<=180?{lat:la,lng:lo}:null;
 }
 function gpsLeaflet(){return new Promise((res,rej)=>{
   if(window.L)return res();
@@ -2716,7 +2724,7 @@ async function gpsProbe(){
   GPSP.busy=true;
   try{
     const txt=await gpsGet(src);let pos=null;
-    try{pos=gpsFind(JSON.parse(txt));}catch(e){}
+    pos=gpsPos(txt);
     if(!pos||!$('#gps-if'))return;
     await gpsLeaflet();
     const box=$('#gps-if').parentNode;$('#gps-if').remove();const l=$('.gps-load',box);if(l)l.remove();
@@ -2728,7 +2736,7 @@ async function gpsProbe(){
     clearInterval(GPSP.t);
     GPSP.t=setInterval(async()=>{
       if(state.view!=='gps'||!$('#gps-map')){clearInterval(GPSP.t);return;}
-      try{const p=gpsFind(JSON.parse(await gpsGet(src)));if(p){mk.setLatLng([p.lat,p.lng]);m.panTo([p.lat,p.lng]);}}catch(e){}
+      try{const p=gpsPos(await gpsGet(src));if(p){mk.setLatLng([p.lat,p.lng]);m.panTo([p.lat,p.lng]);}}catch(e){}
     },10000);
   }catch(e){}finally{GPSP.busy=false;}
 }
