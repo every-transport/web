@@ -1465,33 +1465,6 @@ img,svg{max-width:100%}
 .rs-note>span{flex:1 1 220px}
 .rs-note>div{display:flex;flex-wrap:wrap;gap:8px}
 
-/* ===== GPS Mobil ===== */
-.gps-note{display:flex;gap:10px;align-items:flex-start;padding:10px 16px;background:var(--primary-soft);color:var(--ink);font-size:13px;line-height:1.5;border-bottom:1px solid var(--line)}
-.gps-note svg{flex:none;margin-top:2px;color:var(--primary)}
-.gps-box.fs .gps-note{display:none}
-.gps-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
-.gps-tabs::-webkit-scrollbar{display:none}
-.gps-tab{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:99px;font-weight:600;font-size:14px;white-space:nowrap}
-.gps-tab.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
-.gps-box{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:calc(16px*var(--rs,1))}
-.gps-bar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
-.gps-bar b{display:flex;align-items:center;gap:8px;font-size:15px}
-.gps-bar .gps-bt{display:flex;gap:8px;flex-wrap:wrap}
-.gps-frame{position:relative;isolation:isolate;height:calc(100vh - 330px);height:calc(100dvh - 330px);min-height:420px;background:var(--bg)}
-#gps-map{position:absolute;inset:0;z-index:0;background:#e5e3df;touch-action:none}
-.gps-st{position:absolute;top:10px;left:56px;right:10px;z-index:1100;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;width:fit-content;max-width:calc(100% - 66px);padding:8px 12px;border-radius:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:13px;font-weight:600;line-height:1.4}
-.gps-st.bad{color:#b91c1c}
-.gps-st a{color:var(--primary);text-decoration:underline}
-.gps-open{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:1100;box-shadow:0 6px 18px rgba(0,0,0,.28);white-space:nowrap}
-.gps-box.fs{position:fixed;inset:0;z-index:80;border-radius:0;display:flex;flex-direction:column}
-.gps-box.fs .gps-frame{height:auto;flex:1;min-height:0}
-.gps-help{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.5}
-.gps-help svg{flex:none;margin-top:2px}
-.gps-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.gps-row:last-child{border-bottom:0}
-.gps-row>div{flex:1;min-width:0}
-.gps-row small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:900px){.gps-frame{height:calc(100vh - 380px);height:calc(100dvh - 380px);min-height:380px}}
 </style>
 </head>
 <body>
@@ -2326,7 +2299,7 @@ const FONTS={
 const FONT_NAMES={jakarta:'Plus Jakarta Sans',sistem:'Huruf sistem',serif:'Serif klasik',bulat:'Membulat',kode:'Monospasi',netral:'Netral (Arial)',humanis:'Humanis (Trebuchet)',bricolage:'Bricolage Grotesque'};
 /* Teks yang bisa diubah dari Pengaturan > Teks dan label (kunci tanpa titik) */
 const TXD={
-  nav_dashboard:'Beranda',nav_jadwal:'Jadwal',nav_harga:'Harga & Armada',nav_gps:'GPS',nav_keuangan:'Keuangan',nav_pengaturan:'Pengaturan',
+  nav_dashboard:'Beranda',nav_jadwal:'Jadwal',nav_harga:'Harga & Armada',nav_keuangan:'Keuangan',nav_pengaturan:'Pengaturan',
   pg_jadwal_t:'Jadwal',pg_jadwal_s:'Pantau jadwal yang akan mulai, sedang berjalan, dan sudah selesai.',
   pg_harga_t:'Harga & Armada',pg_harga_s:'Atur daftar harga sewa dan paket liburan. Semua angka bisa diubah.',
   pg_keuangan_t:'Keuangan',pg_keuangan_s:'Catat pemasukan dan pengeluaran seperti BBM, tol, uang cuci, dan lainnya. Dana sewa Rental + driver tidak dihitung sebagai pemasukan.',
@@ -2338,7 +2311,7 @@ const TXD={
 };
 function TX(k){const t=(DB&&DB.settings&&DB.settings.texts)||{},v=t[k];return (typeof v==='string'&&v.trim())?v.trim():TXD[k];}
 const PGK={'Jadwal':'jadwal','Harga & Armada':'harga','Keuangan':'keuangan','Pengaturan':'pengaturan'};
-const PAGES=[['dashboard','Beranda'],['jadwal','Jadwal'],['harga','Harga & Armada'],['keuangan','Keuangan'],['gps','GPS Mobil'],['pengaturan','Pengaturan']];
+const PAGES=[['dashboard','Beranda'],['jadwal','Jadwal'],['harga','Harga & Armada'],['keuangan','Keuangan'],['pengaturan','Pengaturan']];
 const themeSide=t=>{const bg=hexToRgb(t.b),p=hexToRgb(t.p),dark=lum(bg)<0.25;return rgbS(dark?mix(bg,[0,0,0],0.35):mix(p,[0,0,0],0.74));};
 function cssHex(name){
   const v=getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -2433,8 +2406,8 @@ function render(){
   if(!Auth.ok){renderLogin();return;}
   applyTheme();
   const s=DB.settings,y=window.scrollY,spEl=document.querySelector('.sp-body'),spy=spEl?spEl.scrollTop:0;
-  const nav=[['dashboard',TX('nav_dashboard'),'dashboard'],['jadwal',TX('nav_jadwal'),'calendar'],['harga',TX('nav_harga'),'tag'],['keuangan',TX('nav_keuangan'),'wallet'],['gps',TX('nav_gps'),'pin'],['pengaturan',TX('nav_pengaturan'),'settings']];
-  const views={dashboard:vDashboard,jadwal:vJadwal,harga:vHarga,keuangan:vKeuangan,gps:vGps,pengaturan:vPengaturan};
+  const nav=[['dashboard',TX('nav_dashboard'),'dashboard'],['jadwal',TX('nav_jadwal'),'calendar'],['harga',TX('nav_harga'),'tag'],['keuangan',TX('nav_keuangan'),'wallet'],['pengaturan',TX('nav_pengaturan'),'settings']];
+  const views={dashboard:vDashboard,jadwal:vJadwal,harga:vHarga,keuangan:vKeuangan,pengaturan:vPengaturan};
   if(!views[state.view])state.view='dashboard';
   let page;try{page=views[state.view]();}catch(e){console.error(e);page=`<div class="card"><div class="card-b"><h3>Halaman gagal dimuat</h3><p class="mute" style="margin:6px 0 12px">${esc(e&&e.message||'Terjadi kesalahan.')}</p><button class="btn primary" data-act="nav" data-v="dashboard">Kembali ke Beranda</button></div></div>`;}
   const brand=`<div class="brand"><div class="logo">${icon(s.icon,22)}</div><div><b>${esc(s.brand)}</b><small>${esc(s.tagline)}</small></div></div>`;
@@ -2453,7 +2426,6 @@ function render(){
   document.documentElement.classList.toggle('ed',!!state.edit);
   try{LB.apply(state.view);}catch(e){console.error(e);}
   try{notaPrevDraw();}catch(e){}
-  if(state.view==='gps')try{gpsProbe();}catch(e){}
   if(state.edit)$('#app').insertAdjacentHTML('beforeend',LB.bar());
   window.scrollTo(0,y);
   if(spy){const n=document.querySelector('.sp-body');if(n)n.scrollTop=spy;}
@@ -2659,165 +2631,6 @@ function vHarga(){
 
 /* ---------- Keuangan ---------- */
 
-/* ---------- GPS Mobil (Track Solid) ---------- */
-const GPS_DEF_URL='https://hk.tracksolidpro.com//api/share?ver=2&method=trackDevice_abr&deviceinfo=7ae7c62385f2067f2e4e97f9539451d89a3e29b441900af01dc8f2183ca08dbb7c130de64752af43e5a5c96ade4d652f58f277a6ce6d244bd08e0460c5edd13a3ee53a22c6d815fe&deviceName=XENIA FACELIFT AE 1102 VE&deviceIMEI=353701099255941';
-function gpsCfg(){
-  const st=DB.settings;
-  if(!st.gps||!Array.isArray(st.gps.list)){st.gps={list:[{id:'g1',name:'XENIA FACELIFT AE 1102 VE',url:GPS_DEF_URL}],sel:'g1'};}
-  const g=st.gps;
-  if(!g.list.some(x=>x.id===g.sel))g.sel=g.list[0]?g.list[0].id:'';
-  return g;
-}
-function gpsSrc(u){try{const x=new URL(String(u||'').trim());return /^https?:$/.test(x.protocol)?x.href:'';}catch(e){return '';}}
-function vGps(){
-  const g=gpsCfg(),cur=g.list.find(x=>x.id===g.sel),src=cur?gpsSrc(cur.url):'';
-  const acts=`<button class="btn" data-act="gps-manage">${icon('list',16)} Kelola link</button><button class="btn primary" data-act="gps-new">${icon('plus',16)} Tambah mobil</button>`;
-  const tabs=g.list.length>1?`<div class="gps-tabs">${g.list.map(x=>`<button class="gps-tab ${x.id===g.sel?'on':''}" data-act="gps-pick" data-id="${x.id}">${icon('car',16)} ${esc(x.name)}</button>`).join('')}</div>`:'';
-  let body;
-  if(!cur){
-    body=empty('pin','Belum ada link GPS.',`<button class="btn primary sm" data-act="gps-new">Tambah mobil</button>`);
-  }else if(!src){
-    body=empty('alert','Link GPS tidak valid. Pastikan diawali https://',`<button class="btn primary sm" data-act="gps-edit" data-id="${cur.id}">Perbaiki link</button>`);
-  }else{
-    body=`<div class="gps-box" id="gps-box">
-      <div class="gps-bar"><b>${icon('pin',18)} ${esc(cur.name)}</b>
-        <div class="gps-bt">
-          <button class="btn sm" data-act="gps-reload">${icon('reset',15)} Muat ulang</button>
-          <button class="btn sm" data-act="gps-fs">${icon('layout',15)} Layar penuh</button>
-          <a class="btn sm primary" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${icon('link',15)} Buka di tab baru</a>
-        </div></div>
-      <div class="gps-frame"><div id="gps-map"></div><div class="gps-st" id="gps-st">Memuat peta…</div>
-        <a class="btn sm primary gps-open" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${icon('link',15)} Buka posisi mobil</a></div>
-      <div class="gps-help">${icon('alert',16)}<span>Posisi mobil diperbarui otomatis tiap 10 detik. Bila posisi tidak terbaca, ketuk <b>Buka posisi mobil</b>. Link share Track Solid bisa kedaluwarsa, buat ulang di aplikasinya bila perlu.</span></div>
-    </div>`;
-  }
-  return head('GPS Mobil','Pantau posisi mobil secara langsung dari link GPS share Track Solid.',acts)+tabs+body;
-}
-
-const GPSP={t:0,map:null,mk:null,id:'',busy:false,lp:null,ro:null};
-const GPS_FALLBACK=[-7.65,111.33];
-const GPS_PROXIES=[u=>u,u=>'https://corsproxy.io/?'+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),u=>'https://thingproxy.freeboard.io/fetch/'+u];
-function gpsFind(o,d){
-  d=d||0;if(!o||typeof o!=='object'||d>6)return null;
-  const k=Object.keys(o),g=(re)=>{const x=k.find(n=>re.test(n)&&isFinite(parseFloat(o[n])));return x?parseFloat(o[x]):null;};
-  const la=g(/^(gps)?(lat|latitude)$/i),lo=g(/^(gps)?(lng|lon|long|longitude)$/i);
-  if(la!=null&&lo!=null&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo))return{lat:la,lng:lo};
-  for(const n of k){const r=gpsFind(o[n],d+1);if(r)return r;}
-  return null;
-}
-function gpsPos(txt){
-  try{const p=gpsFind(JSON.parse(txt));if(p)return p;}catch(e){}
-  const n=k=>{const m=new RegExp('\\b'+k+'["\']?\\s*[:=]\\s*["\']?(-?\\d{1,3}\\.\\d{3,})','i').exec(String(txt||''));return m?parseFloat(m[1]):null;};
-  const la=n('(?:lat|latitude)'),lo=n('(?:lng|lon|long|longitude)');
-  return la!=null&&lo!=null&&Math.abs(la)<=90&&Math.abs(lo)<=180?{lat:la,lng:lo}:null;
-}
-function gpsLeaflet(){
-  if(window.L&&L.map)return Promise.resolve();
-  if(GPSP.lp)return GPSP.lp;
-  const load=(css,js)=>new Promise((res,rej)=>{
-    const c=document.createElement('link');c.rel='stylesheet';c.href=css;document.head.appendChild(c);
-    const sc=document.createElement('script');sc.src=js;sc.onload=res;sc.onerror=()=>{sc.remove();c.remove();rej(new Error('leaflet'));};document.head.appendChild(sc);});
-  GPSP.lp=load('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')
-    .catch(()=>load('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js'))
-    .catch(e=>{GPSP.lp=null;throw e;});
-  return GPSP.lp;
-}
-async function gpsGet(src){
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
-  try{const r=await fetch(src,{signal:ac.signal,credentials:'omit',cache:'no-store'});if(!r.ok)throw new Error('http'+r.status);return await r.text();}finally{clearTimeout(t);}
-}
-function gpsFetchPos(src){
-  const tries=GPS_PROXIES.map(f=>gpsGet(f(src)).then(t=>{const p=gpsPos(t);if(!p)throw new Error('nopos');return p;}));
-  if(Promise.any)return Promise.any(tries);
-  return new Promise((res,rej)=>{let n=0;tries.forEach(q=>q.then(res,()=>{if(++n===tries.length)rej(new Error('fail'));}));});
-}
-function gpsLast(id){try{return JSON.parse(localStorage.getItem('gps-last-'+id)||'null');}catch(e){return null;}}
-function gpsSetLast(id,p){try{localStorage.setItem('gps-last-'+id,JSON.stringify(p));}catch(e){}}
-function gpsStatus(html,bad){const s=$('#gps-st');if(s){s.className='gps-st'+(bad?' bad':'');s.innerHTML=html;}}
-function gpsMark(p,name,jump){
-  const m=GPSP.map;if(!m)return;
-  const ll=[p.lat,p.lng];
-  if(!GPSP.mk){
-    GPSP.mk=L.circleMarker(ll,{radius:10,color:'#fff',weight:3,fillColor:'#dc2626',fillOpacity:1}).addTo(m);
-    const tt=document.createElement('span');tt.textContent=name||'';
-    GPSP.mk.bindTooltip(tt,{permanent:true,direction:'top',offset:[0,-10]});
-    m.setView(ll,16);
-  }else{
-    GPSP.mk.setLatLng(ll);
-    if(jump)m.setView(ll,Math.max(m.getZoom(),16));else m.panTo(ll);
-  }
-}
-async function gpsRefresh(jump){
-  if(GPSP.busy||!GPSP.map)return;
-  const g=gpsCfg(),cur=g.list.find(x=>x.id===g.sel),src=cur?gpsSrc(cur.url):'';if(!src)return;
-  GPSP.busy=true;
-  if(!GPSP.mk)gpsStatus('Mencari posisi mobil…');
-  try{
-    const p=await gpsFetchPos(src);
-    if(!$('#gps-map')||GPSP.id!==cur.id)return;
-    gpsFrameOff();gpsSetLast(cur.id,p);gpsMark(p,cur.name,jump);
-    const d=new Date(),hh=('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2);
-    gpsStatus('Diperbarui '+hh+' · <a href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener noreferrer">Google Maps</a>');
-  }catch(e){
-    if($('#gps-st')){
-      if(GPSP.mk)gpsStatus('Posisi terakhir ditampilkan. Gagal memperbarui.',true);
-      else{gpsFrameOn(src);gpsStatus('Menampilkan peta langsung dari Track Solid. Bila kosong, ketuk <b>Buka posisi mobil</b>.');}
-    }
-  }finally{GPSP.busy=false;}
-}
-function gpsFrameOn(src){
-  const f=document.querySelector('.gps-frame');if(!f||f.querySelector('#gps-if'))return;
-  const i=document.createElement('iframe');i.id='gps-if';i.src=src;i.setAttribute('allow','geolocation');i.setAttribute('referrerpolicy','no-referrer');
-  i.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#fff';
-  f.insertBefore(i,f.querySelector('#gps-st'));
-}
-function gpsFrameOff(){const i=document.getElementById('gps-if');if(i)i.remove();}
-function gpsFix(){const m=GPSP.map;if(!m)return;[60,300,800,1600].forEach(ms=>setTimeout(()=>{try{if(GPSP.map===m)m.invalidateSize();}catch(e){}},ms));}
-async function gpsProbe(){
-  const el=$('#gps-map');if(!el)return;
-  const g=gpsCfg(),cur=g.list.find(x=>x.id===g.sel),src=cur?gpsSrc(cur.url):'';if(!src)return;
-  try{await gpsLeaflet();}catch(e){gpsStatus('Peta gagal dimuat. Periksa internet, lalu ketuk Muat ulang.',true);return;}
-  if($('#gps-map')!==el)return;
-  if(!el._leaflet_id){
-    clearInterval(GPSP.t);
-    if(GPSP.ro){try{GPSP.ro.disconnect();}catch(e){}}
-    if(GPSP.map){try{GPSP.map.remove();}catch(e){}}
-    gpsFrameOff();GPSP.mk=null;GPSP.busy=false;GPSP.id=cur.id;
-    const last=gpsLast(cur.id);
-    const m=L.map(el).setView(last?[last.lat,last.lng]:GPS_FALLBACK,last?16:12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
-    GPSP.map=m;
-    if(last)gpsMark(last,cur.name,true);
-    gpsFix();
-    if(window.ResizeObserver){GPSP.ro=new ResizeObserver(()=>{try{m.invalidateSize();}catch(e){}});GPSP.ro.observe(el);}
-  }
-  await gpsRefresh(true);
-  clearInterval(GPSP.t);
-  GPSP.t=setInterval(()=>{
-    if(state.view!=='gps'||!$('#gps-map')){clearInterval(GPSP.t);return;}
-    if(!document.hidden)gpsRefresh(false);
-  },10000);
-}
-window.addEventListener('orientationchange',()=>setTimeout(gpsFix,300));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.view==='gps'&&GPSP.map)gpsRefresh(false);});
-function gpsForm(id){
-  const x=id?gpsCfg().list.find(v=>v.id===id):null;
-  return `<form id="gf" onsubmit="return false">
-    ${fld('Nama mobil',`<input name="name" type="text" value="${esc(x?x.name:'')}" placeholder="Contoh: Xenia AE 1102 VE" autocomplete="off">`)}
-    ${fld('Link GPS share',`<textarea name="url" rows="5" spellcheck="false" autocapitalize="none" placeholder="https://hk.tracksolidpro.com/api/share?...">${esc(x?x.url:'')}</textarea>`,'Tempel link share dari aplikasi Track Solid.')}
-  </form>`;
-}
-function gpsEdit(id){
-  openModal({title:id?'Ubah link GPS':'Tambah mobil GPS',body:gpsForm(id),
-    footer:`<button class="btn" data-act="close-modal">Batal</button><button class="btn primary" data-act="gps-save" data-id="${id||''}">Simpan</button>`});
-}
-function gpsManage(){
-  const g=gpsCfg();
-  openModal({title:'Kelola link GPS',body:g.list.length?g.list.map(x=>`<div class="gps-row"><div><b>${esc(x.name)}</b><small>${esc(x.url)}</small></div>
-    <button class="iconbtn flat" data-act="gps-edit" data-id="${x.id}" aria-label="Ubah ${esc(x.name)}">${icon('edit',17)}</button>
-    <button class="iconbtn flat" data-act="gps-del" data-id="${x.id}" aria-label="Hapus ${esc(x.name)}">${icon('trash',17)}</button></div>`).join(''):'<p class="mute">Belum ada link.</p>',
-    footer:`<button class="btn" data-act="close-modal">Tutup</button><button class="btn primary" data-act="gps-new">${icon('plus',16)} Tambah mobil</button>`});
-}
 
 function vKeuangan(){
   const a=state.fMonth,b=new Date(a.getFullYear(),a.getMonth()+1,1),dr=drvRows(a,b);
@@ -3739,38 +3552,6 @@ actions['save-account']=()=>{
 };
 actions['theme-toggle']=()=>{const d=document.documentElement.dataset.mode==='dark';MODE=d?'light':'dark';try{localStorage.setItem('rental-mode',MODE);}catch(e){}render();toast(MODE==='dark'?'Tema gelap aktif':'Tema terang aktif');};
 
-actions['gps-pick']=d=>{const g=gpsCfg();g.sel=d.id;save();render();};
-actions['gps-new']=()=>{closeModal();gpsEdit('');};
-actions['gps-edit']=d=>{closeModal();gpsEdit(d.id);};
-actions['gps-manage']=()=>gpsManage();
-actions['gps-save']=d=>{
-  const f=readForm($('#gf')),name=(f.name||'').trim(),url=(f.url||'').trim().replace(/\s*\n\s*/g,'');
-  if(!name){toast('Nama mobil wajib diisi.','bad');return;}
-  if(!gpsSrc(url)){toast('Link harus diawali https://','bad');return;}
-  const g=gpsCfg();
-  if(d.id){const x=g.list.find(v=>v.id===d.id);if(x){x.name=name;x.url=url;}}
-  else{const n={id:uid('g'),name:name,url:url};g.list.push(n);g.sel=n.id;}
-  save();closeModal();state.view='gps';render();toast('Link GPS disimpan.');
-};
-actions['gps-del']=async d=>{
-  const g=gpsCfg(),x=g.list.find(v=>v.id===d.id);if(!x)return;
-  closeModal();
-  if(!(await ask('Hapus link GPS?','Link untuk '+x.name+' akan dihapus dari aplikasi ini.','Hapus',true))){gpsManage();return;}
-  g.list=g.list.filter(v=>v.id!==d.id);
-  if(!g.list.length){g.list=[];g.sel='';}
-  save();render();toast('Link GPS dihapus.');
-};
-actions['gps-reload']=()=>{
-  if(!GPSP.map||!$('#gps-map')){render();return;}
-  gpsFix();gpsRefresh(true);
-};
-actions['gps-fs']=()=>{
-  const b=$('#gps-box');if(!b)return;
-  const on=b.classList.toggle('fs');
-  document.body.style.overflow=on?'hidden':'';
-  const t=b.querySelector('[data-act="gps-fs"]');if(t)t.lastChild.textContent=on?' Keluar layar penuh':' Layar penuh';
-  gpsFix();
-};
 
 document.addEventListener('click',ev=>{
   const el=ev.target.closest('[data-act]');if(!el)return;
@@ -3780,7 +3561,7 @@ document.addEventListener('click',ev=>{
   catch(e){toast(e&&e.message?e.message:'Terjadi kesalahan.','bad');}
 });
 document.addEventListener('keydown',ev=>{
-  if(ev.key==='Escape'){const gb=document.querySelector('.gps-box.fs');if(gb&&!$('#modal-root').innerHTML){gb.classList.remove('fs');document.body.style.overflow='';return;}if($('#dp-root').innerHTML){$('#dp-root').innerHTML='';$('#dp-root').onclick=null;return;}if($('#confirm-root').innerHTML){$('#confirm-root').innerHTML='';return;}if(state.fPanel&&!$('#modal-root').innerHTML){fClose();return;}closeModal();return;}
+  if(ev.key==='Escape'){if($('#dp-root').innerHTML){$('#dp-root').innerHTML='';$('#dp-root').onclick=null;return;}if($('#confirm-root').innerHTML){$('#confirm-root').innerHTML='';return;}if(state.fPanel&&!$('#modal-root').innerHTML){fClose();return;}closeModal();return;}
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.brow[role="button"],.irow[role="button"]')){ev.preventDefault();ev.target.click();}
 });
 function keepFocus(id){
