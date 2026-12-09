@@ -1477,9 +1477,11 @@ img,svg{max-width:100%}
 .gps-bar{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
 .gps-bar b{display:flex;align-items:center;gap:8px;font-size:15px}
 .gps-bar .gps-bt{display:flex;gap:8px;flex-wrap:wrap}
-.gps-frame{position:relative;isolation:isolate;height:calc(100vh - 330px);min-height:420px;background:var(--bg)}
-.gps-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-.gps-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:600;pointer-events:none;text-align:center;padding:20px}
+.gps-frame{position:relative;isolation:isolate;height:calc(100vh - 330px);height:calc(100dvh - 330px);min-height:420px;background:var(--bg)}
+#gps-map{position:absolute;inset:0;z-index:0;background:#e5e3df;touch-action:none}
+.gps-st{position:absolute;top:10px;left:56px;right:10px;z-index:1100;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;width:fit-content;max-width:calc(100% - 66px);padding:8px 12px;border-radius:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:13px;font-weight:600;line-height:1.4}
+.gps-st.bad{color:#b91c1c}
+.gps-st a{color:var(--primary);text-decoration:underline}
 .gps-open{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:1100;box-shadow:0 6px 18px rgba(0,0,0,.28);white-space:nowrap}
 .gps-box.fs{position:fixed;inset:0;z-index:80;border-radius:0;display:flex;flex-direction:column}
 .gps-box.fs .gps-frame{height:auto;flex:1;min-height:0}
@@ -1489,7 +1491,7 @@ img,svg{max-width:100%}
 .gps-row:last-child{border-bottom:0}
 .gps-row>div{flex:1;min-width:0}
 .gps-row small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:900px){.gps-frame{height:calc(100vh - 380px);min-height:380px}}
+@media(max-width:900px){.gps-frame{height:calc(100vh - 380px);height:calc(100dvh - 380px);min-height:380px}}
 </style>
 </head>
 <body>
@@ -2684,21 +2686,21 @@ function vGps(){
           <button class="btn sm" data-act="gps-fs">${icon('layout',15)} Layar penuh</button>
           <a class="btn sm primary" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${icon('link',15)} Buka di tab baru</a>
         </div></div>
-      <div class="gps-note">${icon('alert',16)}<span>Peta kosong atau abu-abu? Itu tandanya Track Solid tidak mengizinkan tampil di dalam halaman lain. Ketuk <b>Buka posisi mobil</b> di bawah peta, posisi mobil langsung tampil.</span></div>
-      <div class="gps-frame"><div class="gps-load">Memuat peta GPS…</div>
-        <iframe id="gps-if" title="Peta GPS ${esc(cur.name)}" src="${esc(src)}" allow="geolocation; fullscreen"></iframe>
+      <div class="gps-frame"><div id="gps-map"></div><div class="gps-st" id="gps-st">Memuat peta…</div>
         <a class="btn sm primary gps-open" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${icon('link',15)} Buka posisi mobil</a></div>
-      <div class="gps-help">${icon('alert',16)}<span>Buka file ini di Chrome/Safari biasa, bukan di pratinjau aplikasi lain. Link share juga bisa kedaluwarsa, buat ulang di aplikasi Track Solid bila peta tidak muncul.</span></div>
+      <div class="gps-help">${icon('alert',16)}<span>Posisi mobil diperbarui otomatis tiap 10 detik. Bila posisi tidak terbaca, ketuk <b>Buka posisi mobil</b>. Link share Track Solid bisa kedaluwarsa, buat ulang di aplikasinya bila perlu.</span></div>
     </div>`;
   }
   return head('GPS Mobil','Pantau posisi mobil secara langsung dari link GPS share Track Solid.',acts)+tabs+body;
 }
 
-const GPSP={busy:false,t:0};
+const GPSP={t:0,map:null,mk:null,id:'',busy:false,lp:null,ro:null};
+const GPS_FALLBACK=[-7.65,111.33];
+const GPS_PROXIES=[u=>u,u=>'https://corsproxy.io/?'+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];
 function gpsFind(o,d){
   d=d||0;if(!o||typeof o!=='object'||d>6)return null;
   const k=Object.keys(o),g=(re)=>{const x=k.find(n=>re.test(n)&&isFinite(parseFloat(o[n])));return x?parseFloat(o[x]):null;};
-  const la=g(/^(lat|latitude)$/i),lo=g(/^(lng|lon|long|longitude)$/i);
+  const la=g(/^(gps)?(lat|latitude)$/i),lo=g(/^(gps)?(lng|lon|long|longitude)$/i);
   if(la!=null&&lo!=null&&Math.abs(la)<=90&&Math.abs(lo)<=180&&(la||lo))return{lat:la,lng:lo};
   for(const n of k){const r=gpsFind(o[n],d+1);if(r)return r;}
   return null;
@@ -2709,37 +2711,85 @@ function gpsPos(txt){
   const la=n('(?:lat|latitude)'),lo=n('(?:lng|lon|long|longitude)');
   return la!=null&&lo!=null&&Math.abs(la)<=90&&Math.abs(lo)<=180?{lat:la,lng:lo}:null;
 }
-function gpsLeaflet(){return new Promise((res,rej)=>{
-  if(window.L)return res();
-  const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
-  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}
-async function gpsGet(src){
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
-  try{const r=await fetch(src,{signal:ac.signal,credentials:'omit'});return await r.text();}finally{clearTimeout(t);}
+function gpsLeaflet(){
+  if(window.L&&L.map)return Promise.resolve();
+  if(GPSP.lp)return GPSP.lp;
+  const load=(css,js)=>new Promise((res,rej)=>{
+    const c=document.createElement('link');c.rel='stylesheet';c.href=css;document.head.appendChild(c);
+    const sc=document.createElement('script');sc.src=js;sc.onload=res;sc.onerror=()=>{sc.remove();c.remove();rej(new Error('leaflet'));};document.head.appendChild(sc);});
+  GPSP.lp=load('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')
+    .catch(()=>load('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js'))
+    .catch(e=>{GPSP.lp=null;throw e;});
+  return GPSP.lp;
 }
-async function gpsProbe(){
-  if(GPSP.busy||$('#gps-map'))return;
-  const f=$('#gps-if');if(!f)return;
+async function gpsGet(src){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
+  try{const r=await fetch(src,{signal:ac.signal,credentials:'omit',cache:'no-store'});return await r.text();}finally{clearTimeout(t);}
+}
+function gpsFetchPos(src){
+  const tries=GPS_PROXIES.map(f=>gpsGet(f(src)).then(t=>{const p=gpsPos(t);if(!p)throw new Error('nopos');return p;}));
+  if(Promise.any)return Promise.any(tries);
+  return new Promise((res,rej)=>{let n=0;tries.forEach(q=>q.then(res,()=>{if(++n===tries.length)rej(new Error('fail'));}));});
+}
+function gpsLast(id){try{return JSON.parse(localStorage.getItem('gps-last-'+id)||'null');}catch(e){return null;}}
+function gpsSetLast(id,p){try{localStorage.setItem('gps-last-'+id,JSON.stringify(p));}catch(e){}}
+function gpsStatus(html,bad){const s=$('#gps-st');if(s){s.className='gps-st'+(bad?' bad':'');s.innerHTML=html;}}
+function gpsMark(p,name,jump){
+  const m=GPSP.map;if(!m)return;
+  const ll=[p.lat,p.lng];
+  if(!GPSP.mk){
+    GPSP.mk=L.circleMarker(ll,{radius:10,color:'#fff',weight:3,fillColor:'#dc2626',fillOpacity:1}).addTo(m);
+    const tt=document.createElement('span');tt.textContent=name||'';
+    GPSP.mk.bindTooltip(tt,{permanent:true,direction:'top',offset:[0,-10]});
+    m.setView(ll,16);
+  }else{
+    GPSP.mk.setLatLng(ll);
+    if(jump)m.setView(ll,Math.max(m.getZoom(),16));else m.panTo(ll);
+  }
+}
+async function gpsRefresh(jump){
+  if(GPSP.busy||!GPSP.map)return;
   const g=gpsCfg(),cur=g.list.find(x=>x.id===g.sel),src=cur?gpsSrc(cur.url):'';if(!src)return;
   GPSP.busy=true;
+  if(!GPSP.mk)gpsStatus('Mencari posisi mobil…');
   try{
-    const txt=await gpsGet(src);let pos=null;
-    pos=gpsPos(txt);
-    if(!pos||!$('#gps-if'))return;
-    await gpsLeaflet();
-    const box=$('#gps-if').parentNode;$('#gps-if').remove();const l=$('.gps-load',box);if(l)l.remove();
-    const nt=$('.gps-note');if(nt)nt.remove();
-    const d=document.createElement('div');d.id='gps-map';d.style.cssText='position:absolute;inset:0';box.appendChild(d);
-    const m=L.map(d).setView([pos.lat,pos.lng],16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
-    const mk=L.circleMarker([pos.lat,pos.lng],{radius:10,color:'#fff',weight:3,fillColor:'#dc2626',fillOpacity:1}).addTo(m);
-    clearInterval(GPSP.t);
-    GPSP.t=setInterval(async()=>{
-      if(state.view!=='gps'||!$('#gps-map')){clearInterval(GPSP.t);return;}
-      try{const p=gpsPos(await gpsGet(src));if(p){mk.setLatLng([p.lat,p.lng]);m.panTo([p.lat,p.lng]);}}catch(e){}
-    },10000);
-  }catch(e){}finally{GPSP.busy=false;}
+    const p=await gpsFetchPos(src);
+    if(!$('#gps-map')||GPSP.id!==cur.id)return;
+    gpsSetLast(cur.id,p);gpsMark(p,cur.name,jump);
+    const d=new Date(),hh=('0'+d.getHours()).slice(-2)+'.'+('0'+d.getMinutes()).slice(-2);
+    gpsStatus('Diperbarui '+hh+' · <a href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener noreferrer">Google Maps</a>');
+  }catch(e){
+    if($('#gps-st'))gpsStatus(GPSP.mk?'Posisi terakhir ditampilkan. Gagal memperbarui.':'Posisi belum terbaca otomatis. Ketuk Buka posisi mobil di bawah peta.',true);
+  }finally{GPSP.busy=false;}
 }
+function gpsFix(){const m=GPSP.map;if(!m)return;[60,300,800,1600].forEach(ms=>setTimeout(()=>{try{if(GPSP.map===m)m.invalidateSize();}catch(e){}},ms));}
+async function gpsProbe(){
+  const el=$('#gps-map');if(!el)return;
+  const g=gpsCfg(),cur=g.list.find(x=>x.id===g.sel),src=cur?gpsSrc(cur.url):'';if(!src)return;
+  try{await gpsLeaflet();}catch(e){gpsStatus('Peta gagal dimuat. Periksa internet, lalu ketuk Muat ulang.',true);return;}
+  if($('#gps-map')!==el)return;
+  if(!el._leaflet_id){
+    clearInterval(GPSP.t);
+    if(GPSP.ro){try{GPSP.ro.disconnect();}catch(e){}}
+    if(GPSP.map){try{GPSP.map.remove();}catch(e){}}
+    GPSP.mk=null;GPSP.busy=false;GPSP.id=cur.id;
+    const last=gpsLast(cur.id);
+    const m=L.map(el).setView(last?[last.lat,last.lng]:GPS_FALLBACK,last?16:12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+    GPSP.map=m;
+    if(last)gpsMark(last,cur.name,true);
+    gpsFix();
+    if(window.ResizeObserver){GPSP.ro=new ResizeObserver(()=>{try{m.invalidateSize();}catch(e){}});GPSP.ro.observe(el);}
+  }
+  await gpsRefresh(true);
+  clearInterval(GPSP.t);
+  GPSP.t=setInterval(()=>{
+    if(state.view!=='gps'||!$('#gps-map')){clearInterval(GPSP.t);return;}
+    if(!document.hidden)gpsRefresh(false);
+  },10000);
+}
+window.addEventListener('orientationchange',()=>setTimeout(gpsFix,300));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.view==='gps'&&GPSP.map)gpsRefresh(false);});
 function gpsForm(id){
   const x=id?gpsCfg().list.find(v=>v.id===id):null;
   return `<form id="gf" onsubmit="return false">
@@ -3701,19 +3751,16 @@ actions['gps-del']=async d=>{
   save();render();toast('Link GPS dihapus.');
 };
 actions['gps-reload']=()=>{
-  const f=$('#gps-if');if(!f){render();return;}
-  const l=$('.gps-load');if(l)l.style.display='grid';
-  const u=f.src;f.src='about:blank';setTimeout(()=>{f.src=u;},60);
+  if(!GPSP.map||!$('#gps-map')){render();return;}
+  gpsFix();gpsRefresh(true);
 };
 actions['gps-fs']=()=>{
   const b=$('#gps-box');if(!b)return;
   const on=b.classList.toggle('fs');
   document.body.style.overflow=on?'hidden':'';
   const t=b.querySelector('[data-act="gps-fs"]');if(t)t.lastChild.textContent=on?' Keluar layar penuh':' Layar penuh';
+  gpsFix();
 };
-document.addEventListener('load',ev=>{
-  if(ev.target&&ev.target.id==='gps-if'){const l=$('.gps-load');if(l)l.style.display='none';}
-},true);
 
 document.addEventListener('click',ev=>{
   const el=ev.target.closest('[data-act]');if(!el)return;
