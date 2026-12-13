@@ -2199,7 +2199,9 @@ function findConflicts(vehicleId,start,end,ignoreId){
 const monthKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
 function incMap(){const r=(DB&&DB.settings&&DB.settings.incReset)||{},m={};Object.keys(r).forEach(k=>{const o=r[k];if(o&&Array.isArray(o.ids))m[k]=new Set(o.ids);});return m;}
 function incOut(t,M){if(!t||t.type!=='in')return false;const q=M[String(t.date||'').slice(0,7)];return !!q&&q.has(t.id);}
-const sumT=(type,a,b)=>{const M=type==='in'?incMap():{};return DB.transactions.reduce((x,t)=>{if(t.type!==type||t.hold||incOut(t,M))return x;const d=pd(t.date);return d>=a&&d<b?x+(Number(t.amount)||0):x;},0);};
+/* Pendapatan pribadi = transaksi dari booking yang armadanya BUKAN Xenia / Innova. Sisanya masuk Pendapatan bersih. */
+const isPers=t=>{const b=t&&t.bookingId?getB(t.bookingId):null;if(!b)return false;const v=vehicle(b.vehicleId);return !(v&&/xenia|innova/i.test(v.name));};
+const sumT=(type,a,b,pers)=>{const M=type==='in'&&!pers?incMap():{};return DB.transactions.reduce((x,t)=>{if(t.type!==type||t.hold||isPers(t)!==!!pers||incOut(t,M))return x;const d=pd(t.date);return d>=a&&d<b?x+(Number(t.amount)||0):x;},0);};
 function genCode(){DB.meta.seq=(DB.meta.seq||0)+1;const n=new Date();return `${String(DB.meta.seq).padStart(3,'0')}-${pad(n.getDate())}-${String(n.getFullYear()).slice(2)}`;}
 const normPhone=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d;};
 
@@ -2303,7 +2305,7 @@ const TXD={
   nav_dashboard:'Beranda',nav_jadwal:'Jadwal',nav_harga:'Harga & Armada',nav_keuangan:'Keuangan',nav_pengaturan:'Pengaturan',
   pg_jadwal_t:'Jadwal',pg_jadwal_s:'Pantau jadwal yang akan mulai, sedang berjalan, dan sudah selesai.',
   pg_harga_t:'Harga & Armada',pg_harga_s:'Atur daftar harga sewa dan paket liburan. Semua angka bisa diubah.',
-  pg_keuangan_t:'Keuangan',pg_keuangan_s:'Catat pemasukan dan pengeluaran seperti BBM, tol, uang cuci, dan lainnya. Dana sewa Rental + driver tidak dihitung sebagai pemasukan.',
+  pg_keuangan_t:'Keuangan',pg_keuangan_s:'Catat pemasukan dan pengeluaran seperti BBM, tol, uang cuci, dan lainnya. Dana sewa Rental + driver tidak dihitung sebagai pemasukan. Booking Xenia dan Innova masuk Pendapatan bersih, booking armada lain masuk Pendapatan pribadi.',
   pg_pengaturan_t:'Pengaturan',pg_pengaturan_s:'Atur tampilan, akun, notifikasi, dan data.',
   greet_1:'Selamat pagi',greet_2:'Selamat siang',greet_3:'Selamat sore',greet_4:'Selamat malam',
   hero_b1:'Booking baru',hero_b2:'Catat pengeluaran',
@@ -2485,7 +2487,7 @@ function fleetStats(a,z,raw){
 }
 function statMonths(n,raw){
   const now=new Date(),r=[];
-  for(let i=n-1;i>=0;i--){const a=new Date(now.getFullYear(),now.getMonth()-i,1),z=new Date(a.getFullYear(),a.getMonth()+1,1);r.push({a:a,l:MON[a.getMonth()]+' '+a.getFullYear(),f:fleetStats(a,z,raw),tin:sumT('in',raw?a:fFloor(a),z),tout:sumT('out',raw?a:fFloor(a),z)});}
+  for(let i=n-1;i>=0;i--){const a=new Date(now.getFullYear(),now.getMonth()-i,1),z=new Date(a.getFullYear(),a.getMonth()+1,1);r.push({a:a,l:MON[a.getMonth()]+' '+a.getFullYear(),f:fleetStats(a,z,raw),tin:sumT('in',raw?a:fFloor(a),z),tout:sumT('out',raw?a:fFloor(a),z),pnet:sumT('in',raw?a:fFloor(a),z,true)-sumT('out',raw?a:fFloor(a),z,true)});}
   return r;
 }
 function fleetSched(a,z){
@@ -2510,20 +2512,21 @@ const RS_OPEN={fleet:false,inc:false};
 function rsChip(k,on){return on?`<button type="button" class="btn sm rs-chip" data-act="rs-tog" data-k="${k}" aria-expanded="${RS_OPEN[k]}" title="${RS_OPEN[k]?'Kecilkan info reset':'Lihat info reset'}"><i></i>Reset aktif <span aria-hidden="true">${RS_OPEN[k]?'▴':'▾'}</span></button>`:'';}
 function rsNote(k,on,text,act){return on&&RS_OPEN[k]?`<div class="rs-note"><span>${text}</span><div><button type="button" class="btn sm" data-act="${act}">Batalkan reset</button><button type="button" class="btn sm" data-act="rs-tog" data-k="${k}">Kecilkan</button></div></div>`:'';}
 function fleetCard(){
-  const now=new Date(),a=firstOfMonth(now),z=new Date(now.getFullYear(),now.getMonth()+1,1),F=fleetStats(a,z),M=statMonths(6),A=fFloor(new Date(2000,0,1)),Z=new Date(2100,0,1),allIn=sumT('in',A,Z),allNet=allIn-sumT('out',A,Z);
+  const now=new Date(),a=firstOfMonth(now),z=new Date(now.getFullYear(),now.getMonth()+1,1),F=fleetStats(a,z),M=statMonths(6),A=fFloor(new Date(2000,0,1)),Z=new Date(2100,0,1),allIn=sumT('in',A,Z),allNet=allIn-sumT('out',A,Z),allPers=sumT('in',A,Z,true)-sumT('out',A,Z,true);
   const sm=f=>M.reduce((t,m)=>t+f(m),0),cls=n=>n<0?'neg':'pos';
   const box=x=>`<div class="stat"><div class="lbl">${icon('car',15)} ${esc(x.name)}${x.v?', '+esc(x.v.plate||'-'):''}</div><div class="val">${rp(x.inc)}</div><small class="mute">Bersih <b class="${cls(x.net)}">${rp(x.net)}</b>, ${x.trips} sewa, ${x.days} hari</small><div class="mute" style="font-size:12.5px;margin-top:3px">${x.sch.selesai} selesai, ${x.sch.berjalan} berjalan, ${x.sch.terjadwal} akan mulai</div></div>`;
-  const row=m=>`<tr><td>${m.l}</td><td>${rp(m.f[0].inc)}</td><td>${rp(m.f[1].inc)}</td><td>${rp(m.tin)}</td><td>${rp(m.tout)}</td><td class="${cls(m.tin-m.tout)}">${rp(m.tin-m.tout)}</td></tr>`;
+  const row=m=>`<tr><td>${m.l}</td><td>${rp(m.f[0].inc)}</td><td>${rp(m.f[1].inc)}</td><td>${rp(m.tin)}</td><td>${rp(m.tout)}</td><td class="${cls(m.tin-m.tout)}">${rp(m.tin-m.tout)}</td><td class="${cls(m.pnet)}">${rp(m.pnet)}</td></tr>`;
   return `<div class="card" style="margin-top:16px"><div class="card-h wrapx"><h3>${icon('car',18)} Statistik pendapatan Innova Reborn dan Xenia</h3><div class="top-actions">${rsChip('fleet',fFrom())}<button class="btn sm" data-act="fleet-reset">${icon('reset',15)} Reset statistik</button><button class="btn sm" data-act="inc-print">${icon('download',15)} Cetak PDF / Excel</button></div></div>
   <div class="card-b"><p class="mute" style="font-size:13px;margin:4px 0 0">Pendapatan bulan ${MONTHS[now.getMonth()]} per armada, dihitung dari transaksi yang tertaut ke jadwal.</p>
   ${rsNote('fleet',fFrom(),fFrom()?`Statistik dihitung ulang sejak ${fDate(fFrom())}. Data lama tidak dihapus.`:'','fleet-unreset')}
   
   <div class="stats">${F.map(box).join('')}
     <div class="stat"><div class="lbl">${icon('wallet',15)} Total semua pendapatan</div><div class="val">${rp(allIn)}</div><small class="mute">Seluruh pemasukan tercatat</small></div>
-    <div class="stat"><div class="lbl">${icon('bolt',15)} Pendapatan bersih</div><div class="val ${cls(allNet)}">${rp(allNet)}</div><small class="mute">Pemasukan dikurangi pengeluaran</small></div></div>
+    <div class="stat"><div class="lbl">${icon('bolt',15)} Pendapatan bersih</div><div class="val ${cls(allNet)}">${rp(allNet)}</div><small class="mute">Booking Xenia dan Innova Reborn</small></div>
+    <div class="stat"><div class="lbl">${icon('wallet',15)} Pendapatan pribadi</div><div class="val ${cls(allPers)}">${rp(allPers)}</div><small class="mute">Booking armada selain Xenia dan Innova</small></div></div>
   ${chartFleet(M)}
-  <div class="tscroll"><table class="ftab"><thead><tr><th>Bulan</th><th>Innova Reborn</th><th>Xenia</th><th>Total pendapatan</th><th>Pengeluaran</th><th>Pendapatan bersih</th></tr></thead><tbody>${M.slice().reverse().map(row).join('')}</tbody>
-  <tfoot><tr><td>Total 6 bulan</td><td>${rp(sm(m=>m.f[0].inc))}</td><td>${rp(sm(m=>m.f[1].inc))}</td><td>${rp(sm(m=>m.tin))}</td><td>${rp(sm(m=>m.tout))}</td><td class="${cls(sm(m=>m.tin-m.tout))}">${rp(sm(m=>m.tin-m.tout))}</td></tr></tfoot></table></div>${schedHtml(fFloor(a),z,now)}</div></div>`;
+  <div class="tscroll"><table class="ftab"><thead><tr><th>Bulan</th><th>Innova Reborn</th><th>Xenia</th><th>Total pendapatan</th><th>Pengeluaran</th><th>Pendapatan bersih</th><th>Pendapatan pribadi</th></tr></thead><tbody>${M.slice().reverse().map(row).join('')}</tbody>
+  <tfoot><tr><td>Total 6 bulan</td><td>${rp(sm(m=>m.f[0].inc))}</td><td>${rp(sm(m=>m.f[1].inc))}</td><td>${rp(sm(m=>m.tin))}</td><td>${rp(sm(m=>m.tout))}</td><td class="${cls(sm(m=>m.tin-m.tout))}">${rp(sm(m=>m.tin-m.tout))}</td><td class="${cls(sm(m=>m.pnet))}">${rp(sm(m=>m.pnet))}</td></tr></tfoot></table></div>${schedHtml(fFloor(a),z,now)}</div></div>`;
 }
 const ZONA={'Asia/Jakarta':'WIB','Asia/Pontianak':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'};
 
@@ -2636,20 +2639,25 @@ function vHarga(){
 function vKeuangan(){
   const a=state.fMonth,b=new Date(a.getFullYear(),a.getMonth()+1,1),dr=drvRows(a,b);
   const all=DB.transactions.filter(t=>{const d=pd(t.date);return d>=a&&d<b;}),list=all.filter(t=>!t.hold);
-  const IM=incMap(),RSI=(DB.settings.incReset||{})[monthKey(a)],inc=list.filter(t=>t.type==='in'&&!incOut(t,IM)).reduce((x,t)=>x+(Number(t.amount)||0),0),exp=list.filter(t=>t.type==='out').reduce((x,t)=>x+(Number(t.amount)||0),0);
+  const IM=incMap(),RSI=(DB.settings.incReset||{})[monthKey(a)],inc=list.filter(t=>!isPers(t)&&t.type==='in'&&!incOut(t,IM)).reduce((x,t)=>x+(Number(t.amount)||0),0),exp=list.filter(t=>!isPers(t)&&t.type==='out').reduce((x,t)=>x+(Number(t.amount)||0),0);
+  const PL=list.filter(isPers),pIn=PL.filter(t=>t.type==='in').reduce((x,t)=>x+(Number(t.amount)||0),0),pOut=PL.filter(t=>t.type==='out').reduce((x,t)=>x+(Number(t.amount)||0),0);
+  const PB={};PL.forEach(t=>{const r=PB[t.bookingId]||(PB[t.bookingId]={b:getB(t.bookingId),i:0,o:0,d:pd(t.date)});const m=Number(t.amount)||0;if(t.type==='in')r.i+=m;else r.o+=m;if(pd(t.date)>r.d)r.d=pd(t.date);});
+  const PR=Object.values(PB).sort((x,y)=>y.d-x.d);
+  const persCard=()=>`<div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('wallet',18)} Tabel pendapatan pribadi</h3></div><div class="card-b"><p class="mute" style="font-size:13px;margin:4px 0 8px">Dari booking yang armadanya bukan Xenia atau Innova Reborn, bulan ${MONTHS[a.getMonth()]} ${a.getFullYear()}.</p>
+    <div class="tscroll">${PR.length?`<table class="ftab l"><thead><tr><th>Tanggal</th><th>Kode</th><th>Pelanggan</th><th>Armada</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th class="r">Pendapatan pribadi</th></tr></thead><tbody>${PR.map(r=>{const v=r.b?vehicle(r.b.vehicleId):null,n=r.i-r.o;return `<tr data-act="view-booking" data-id="${r.b?r.b.id:''}" style="cursor:pointer"><td>${fDate(r.d)}</td><td>${esc(r.b?r.b.code:'-')}</td><td>${esc(r.b?r.b.customer:'-')}</td><td>${esc(v?v.name:'-')}</td><td class="r">${rp(r.i)}</td><td class="r">${rp(r.o)}</td><td class="r ${n<0?'neg':'pos'}">${rp(n)}</td></tr>`;}).join('')}</tbody><tfoot><tr><td colspan="4">Total ${PR.length} booking</td><td class="r">${rp(pIn)}</td><td class="r">${rp(pOut)}</td><td class="r ${pIn-pOut<0?'neg':'pos'}">${rp(pIn-pOut)}</td></tr></tfoot></table>`:`<p class="mute" style="padding:10px 0">Belum ada pendapatan pribadi pada bulan ini.</p>`}</div></div></div>`;
   const q=state.fq.trim().toLowerCase();
   const rows=all.filter(t=>state.fType==='all'||(state.fType==='hold'?t.hold:(!t.hold&&t.type===state.fType))).filter(t=>{if(!q)return true;const bk=getB(t.bookingId);return [t.cat,t.note,bk&&bk.customer,bk&&bk.code].join(' ').toLowerCase().includes(q);})
     .sort((x,y)=>pd(y.date)-pd(x.date)||String(y.id).localeCompare(String(x.id)));
   const unpaid=DB.bookings.filter(x=>x.status!=='batal'&&x.total-paid(x)>0).sort((x,y)=>pd(x.start)-pd(y.start)).slice(0,6);
   const txRow=t=>{const bk=getB(t.bookingId);return `<div class="txrow"><div class="txic ${t.type}">${icon(t.type==='in'?'arrowDown':'arrowUp',17)}</div>
-    <div style="min-width:0"><div style="font-weight:600">${esc(t.cat||'Tanpa kategori')}${t.hold?' <span class="pill mute">Dana sewa</span>':''}${incOut(t,IM)?' <span class="pill mute">Direset</span>':''}${t.auto==='net'?' <span class="pill info">Otomatis</span>':''}</div><small class="mute">${fDate(pd(t.date))}${t.note?', '+esc(t.note):''}${bk?`, <a href="#" data-act="view-booking" data-id="${bk.id}" style="color:var(--primary)">${esc(bk.customer)}</a>`:''}</small></div>
+    <div style="min-width:0"><div style="font-weight:600">${esc(t.cat||'Tanpa kategori')}${t.hold?' <span class="pill mute">Dana sewa</span>':''}${incOut(t,IM)?' <span class="pill mute">Direset</span>':''}${isPers(t)?' <span class="pill warn">Pribadi</span>':''}${t.auto==='net'?' <span class="pill info">Otomatis</span>':''}</div><small class="mute">${fDate(pd(t.date))}${t.note?', '+esc(t.note):''}${bk?`, <a href="#" data-act="view-booking" data-id="${bk.id}" style="color:var(--primary)">${esc(bk.customer)}</a>`:''}</small></div>
     <div class="txamt ${t.hold||incOut(t,IM)?'mute':(t.type==='in'?'pos':'neg')}">${t.type==='in'?'+':'-'}${rp(t.amount)}</div>
     <div class="txbtns" style="${t.auto==='net'?'visibility:hidden':''}"><button class="iconbtn flat" data-act="edit-tx" data-id="${t.id}" aria-label="Ubah transaksi">${icon('edit',17)}</button><button class="iconbtn flat" data-act="del-tx" data-id="${t.id}" aria-label="Hapus transaksi">${icon('trash',17)}</button></div></div>`;};
   const txCard=(inl)=>{
     const cnt={all:all.length,in:all.filter(t=>!t.hold&&t.type==='in').length,out:all.filter(t=>!t.hold&&t.type==='out').length,hold:all.filter(t=>t.hold).length};
     const lim=inl&&!state.tAll?rows.slice(0,6):rows;
     const trow=t=>{const bk=getB(t.bookingId),auto=t.auto==='net',cls=t.hold||incOut(t,IM)?'mute':(t.type==='in'?'pos':'neg'),lab=t.hold?'dana sewa':incOut(t,IM)?'direset':(t.type==='in'?'masuk':'keluar');
-      return `<div class="irow" ${auto?'style="cursor:default"':`data-act="edit-tx" data-id="${t.id}" role="button" tabindex="0"`}><div style="min-width:0"><div class="it">${esc(t.cat||'Tanpa kategori')}${t.hold?' <span class="pill mute">Dana sewa</span>':''}${incOut(t,IM)?' <span class="pill mute">Direset</span>':''}${auto?' <span class="pill info">Otomatis</span>':''}</div><small class="mute">${fDate(pd(t.date))}${t.note?' · '+esc(t.note):''}${bk?` · <a href="#" data-act="view-booking" data-id="${bk.id}" style="color:var(--primary)">${esc(bk.customer)}</a>`:''}</small></div><div class="ir"><b class="${cls}">${t.type==='in'?'+':'-'}${rp(t.amount)}</b><small class="mute">${lab}</small></div><button class="iconbtn" data-act="del-tx" data-id="${t.id}" aria-label="Hapus transaksi" style="${auto?'visibility:hidden':''}">${icon('trash',17)}</button></div>`;};
+      return `<div class="irow" ${auto?'style="cursor:default"':`data-act="edit-tx" data-id="${t.id}" role="button" tabindex="0"`}><div style="min-width:0"><div class="it">${esc(t.cat||'Tanpa kategori')}${t.hold?' <span class="pill mute">Dana sewa</span>':''}${incOut(t,IM)?' <span class="pill mute">Direset</span>':''}${isPers(t)?' <span class="pill warn">Pribadi</span>':''}${auto?' <span class="pill info">Otomatis</span>':''}</div><small class="mute">${fDate(pd(t.date))}${t.note?' · '+esc(t.note):''}${bk?` · <a href="#" data-act="view-booking" data-id="${bk.id}" style="color:var(--primary)">${esc(bk.customer)}</a>`:''}</small></div><div class="ir"><b class="${cls}">${t.type==='in'?'+':'-'}${rp(t.amount)}</b><small class="mute">${lab}</small></div><button class="iconbtn" data-act="del-tx" data-id="${t.id}" aria-label="Hapus transaksi" style="${auto?'visibility:hidden':''}">${icon('trash',17)}</button></div>`;};
     return `<div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('wallet',18)} Riwayat transaksi</h3>
       <div class="seg">${[['all','Semua'],['in','Masuk'],['out','Keluar'],['hold','Dana sewa']].map(x=>`<button class="${state.fType===x[0]?'on':''}" data-act="ftype" data-v="${x[0]}">${x[1]} <i style="font-style:normal;opacity:.7;font-size:12px">${cnt[x[0]]}</i></button>`).join('')}</div></div>
       <div class="card-b"><p class="mute" style="font-size:13.5px;margin:2px 0 6px">Masuk <b class="pos">${rp(inc)}</b> · Keluar <b class="neg">${rp(exp)}</b></p>
@@ -2660,18 +2668,20 @@ function vKeuangan(){
   const fSwitch=()=>{const cur=['stat','inv','hist','due'].includes(state.fSec)?state.fSec:'stat';return `<div class="fsw"><div class="seg fseg" role="tablist" aria-label="Bagian keuangan">${[['stat','car','Statistik armada'],['inv','list','Invoice'],['hist','wallet','Riwayat transaksi'],['due','alert','Sisa tagihan pelanggan']].map(x=>`<button type="button" role="tab" aria-selected="${cur===x[0]}" class="${cur===x[0]?'on':''}" data-act="fsec" data-v="${x[0]}">${icon(x[1],18)}<span>${x[2]}</span></button>`).join('')}</div></div>`;};
   const fPanel=()=>{const st=state.fPanel==='stat',t=st?'Statistik armada':'Riwayat transaksi';
     return `<div class="sp-back${state._pa?' in':''}" data-act="f-close"></div><aside class="sp-panel${state._pa?' in':''}" role="dialog" aria-modal="true" aria-label="${t}"><div class="sp-head"><h2>${icon(st?'car':'list',20)} ${t}</h2><button class="iconbtn" data-act="f-close" aria-label="Tutup">${icon('x',20)}</button></div><div class="sp-body">${st?fleetCard():txCard()}</div></aside>`;};
-  return head('Keuangan','Catat pemasukan dan pengeluaran seperti BBM, tol, uang cuci, dan lainnya. Dana sewa Rental + driver tidak dihitung sebagai pemasukan.',
+  return head('Keuangan','Catat pemasukan dan pengeluaran seperti BBM, tol, uang cuci, dan lainnya. Dana sewa Rental + driver tidak dihitung sebagai pemasukan. Booking Xenia dan Innova masuk Pendapatan bersih, booking armada lain masuk Pendapatan pribadi.',
     `<button class="btn" data-act="inv-new">${icon('plus',16)} Invoice</button><button class="btn" data-act="inc-print">${icon('download',16)} Cetak PDF / Excel</button><button class="btn" data-act="new-tx" data-type="in">${icon('plus',16)} Pemasukan</button><button class="btn primary" data-act="new-tx" data-type="out">${icon('plus',16)} Pengeluaran</button>`)+
   `<div class="toolbar"><div class="mnav"><button class="iconbtn" data-act="f-prev" aria-label="Bulan sebelumnya">${icon('chevL')}</button><b>${MONTHS[a.getMonth()]} ${a.getFullYear()}</b><button class="iconbtn" data-act="f-next" aria-label="Bulan berikutnya">${icon('chevR')}</button></div></div>
   <div class="card" style="margin-top:16px"><div class="card-h wrapx"><h3>Ringkasan bulan ini</h3><div class="top-actions">${rsChip('inc',RSI&&RSI.ids&&RSI.at)}<button class="btn sm" data-act="inc-reset">${icon('reset',15)} Reset pemasukan</button></div></div>
   <div class="card-b">
   ${rsNote('inc',RSI&&RSI.ids&&RSI.at,RSI&&RSI.at?`Pemasukan ${MONTHS[a.getMonth()]} dihitung ulang sejak ${fDate(new Date(RSI.at))}. Transaksi lama tidak dihapus.`:'','inc-unreset')}
-  <div class="stats s3" style="margin-top:0">
+  <div class="stats" style="margin-top:0">
     <div class="stat"><div class="lbl">Pemasukan</div><div class="val pos">${rp(inc)}</div></div>
     <div class="stat"><div class="lbl">Pengeluaran</div><div class="val neg">${rp(exp)}</div></div>
-    <div class="stat"><div class="lbl">Pendapatan bersih</div><div class="val ${inc-exp<0?'neg':''}">${rp(inc-exp)}</div></div></div>
+    <div class="stat"><div class="lbl">Pendapatan bersih</div><div class="val ${inc-exp<0?'neg':''}">${rp(inc-exp)}</div><small class="mute">Booking Xenia dan Innova</small></div>
+    <div class="stat"><div class="lbl">Pendapatan pribadi</div><div class="val ${pIn-pOut<0?'neg':'pos'}">${rp(pIn-pOut)}</div><small class="mute">Booking armada lain</small></div></div>
   
   </div></div>
+  ${persCard()}
   ${state.fPanel?fPanel():''}
   ${fSwitch()}
   ${state.fSec==='inv'?invCard():state.fSec==='hist'?txCard(true):state.fSec==='due'?dueCard():fleetCard()}
@@ -3132,13 +3142,13 @@ function download(name,text,mime){
 /* ===== Laporan PDF & Excel ===== */
 function reportData(){
   const a=state.fMonth,z=new Date(a.getFullYear(),a.getMonth()+1,1),st=DB.settings,sum=(l,f)=>l.reduce((t,x)=>t+(Number(f(x))||0),0);
-  const IM=incMap(),tx=DB.transactions.filter(t=>{const d=pd(t.date);return d>=a&&d<z&&!t.hold&&!incOut(t,IM);}).sort((x,y)=>pd(x.date)-pd(y.date));
+  const IM=incMap(),tx=DB.transactions.filter(t=>{const d=pd(t.date);return d>=a&&d<z&&!t.hold&&!isPers(t)&&!incOut(t,IM);}).sort((x,y)=>pd(x.date)-pd(y.date));
   const bk=DB.bookings.filter(x=>x.status!=='batal'&&pd(x.start)>=a&&pd(x.start)<z).sort((x,y)=>pd(x.start)-pd(y.start));
   const dr=drvRows(a,z),dt=sum(dr,x=>x.premi),dp=sum(dr,x=>drvOk(x)?x.premi:0);
   const I=sum(tx.filter(t=>t.type==='in'),t=>t.amount),O=sum(tx.filter(t=>t.type==='out'),t=>t.amount),F=fleetStats(a,z,true),fl=F.map(x=>[x.name,x.trips,x.days,x.inc,x.out,x.net]),oi=I-sum(F,x=>x.inc),oo=O-sum(F,x=>x.out);
   fl.push(['Armada lain dan umum',bk.length-sum(F,x=>x.trips),sum(bk,x=>daysOf(x))-sum(F,x=>x.days),oi,oo,oi-oo]);
   const m6=monthRows(6);
-  return{fl:fl,m6:m6,co:st.company,addr:st.address,tel:st.phone,per:MONTHS[a.getMonth()]+' '+a.getFullYear(),file:`laporan-${a.getFullYear()}-${pad(a.getMonth()+1)}`,
+  return{fl:fl,pi:sum(DB.transactions.filter(t=>{const d=pd(t.date);return d>=a&&d<z&&!t.hold&&isPers(t)&&t.type==='in';}),t=>t.amount),po:sum(DB.transactions.filter(t=>{const d=pd(t.date);return d>=a&&d<z&&!t.hold&&isPers(t)&&t.type==='out';}),t=>t.amount),m6:m6,co:st.company,addr:st.address,tel:st.phone,per:MONTHS[a.getMonth()]+' '+a.getFullYear(),file:`laporan-${a.getFullYear()}-${pad(a.getMonth()+1)}`,
     inc:sum(tx.filter(t=>t.type==='in'),t=>t.amount),exp:sum(tx.filter(t=>t.type==='out'),t=>t.amount),dt:dt,dp:dp,un:dt-dp,
     tx:tx.map(t=>[fDate(pd(t.date)),t.type==='in'?'Pemasukan':'Pengeluaran',t.cat||'-',t.note||'-',t.type==='in'?Number(t.amount):0,t.type==='out'?Number(t.amount):0]),
     bk:bk.map(x=>{const v=vehicle(x.vehicleId),p=paid(x);return[x.code,x.customer,SERVICE[x.service],v?v.name:'-',fDate(pd(x.start)),x.total,p,Math.max(0,x.total-p)];}),
@@ -3199,7 +3209,7 @@ async function rptXlsx(only){
     for(let c=1;c<=n;c++){const cell=tr.getCell(c);cell.font={bold:true};cell.fill=fill('E6EEED');cell.border={top:{style:'medium',color:{argb:'FF'+pc}},bottom:T,left:T,right:T};if(nums.includes(c)){cell.numFmt=NUM;cell.alignment={horizontal:'right'};}}
     ws.autoFilter={from:{row:5,column:1},to:{row:5+rows.length,column:n}};
   };
-  sheet('Ringkasan','Ringkasan keuangan',['Keterangan','Jumlah'],[['Total semua pendapatan',R.inc],['Total pengeluaran',R.exp],['Pendapatan bersih',R.inc-R.exp],['Pendapatan bersih Innova Reborn',R.fl[0][5]],['Pendapatan bersih Xenia',R.fl[1][5]],].concat(only?[]:[['Premi driver (total)',R.dt],['Premi driver terbayar',R.dp],['Premi driver belum dibayar',R.un]]),[2],[34,24],true);
+  sheet('Ringkasan','Ringkasan keuangan',['Keterangan','Jumlah'],[['Total semua pendapatan',R.inc],['Total pengeluaran',R.exp],['Pendapatan bersih',R.inc-R.exp],['Pendapatan bersih Innova Reborn',R.fl[0][5]],['Pendapatan bersih Xenia',R.fl[1][5]],].concat(R.pi==null?[]:[['Pendapatan pribadi (booking armada lain)',R.pi-R.po]]).concat(only?[]:[['Premi driver (total)',R.dt],['Premi driver terbayar',R.dp],['Premi driver belum dibayar',R.un]]),[2],[34,24],true);
   sheet('Pendapatan Armada','Pendapatan per armada',['Armada','Jumlah sewa','Hari sewa','Pendapatan','Biaya operasional','Pendapatan bersih'],R.fl,[4,5,6],[26,14,12,20,20,20]);
   if(only)sheet('Jadwal Armada','Ringkasan jadwal Innova Reborn dan Xenia',['Armada','Kode','Pelanggan','Layanan','Berangkat','Kembali','Hari','Status','Total','Terbayar','Sisa'],R.sc.map(r=>r.slice(0,11)),[9,10,11],[18,16,28,20,16,16,8,20,18,18,18]);
   sheet(only?'Pendapatan Keseluruhan':'Statistik 6 Bulan',only?'Pendapatan keseluruhan per bulan':'Statistik 6 bulan terakhir',['Bulan','Innova Reborn','Xenia','Lainnya','Total semua pendapatan','Pengeluaran','Pendapatan bersih'],R.m6,[2,3,4,5,6,7],[18,20,20,20,24,20,22]);
@@ -4026,7 +4036,7 @@ actions['rs-tog']=d=>{RS_OPEN[d.k]=!RS_OPEN[d.k];render();};
 actions['fleet-unreset']=()=>{RS_OPEN.fleet=false;DB.settings.fleetFrom='';save();render();toast('Reset dibatalkan, semua data tampil lagi.');};
 actions['inc-reset']=async()=>{
   const a=firstOfMonth(state.fMonth),z=new Date(a.getFullYear(),a.getMonth()+1,1),k=monthKey(a),nm=MONTHS[a.getMonth()]+' '+a.getFullYear(),M=incMap();
-  const ids=DB.transactions.filter(t=>t.type==='in'&&!t.hold&&!incOut(t,M)&&String(t.date||'').slice(0,7)===k).map(t=>t.id);
+  const ids=DB.transactions.filter(t=>t.type==='in'&&!t.hold&&!isPers(t)&&!incOut(t,M)&&String(t.date||'').slice(0,7)===k).map(t=>t.id);
   if(!ids.length){toast('Pemasukan '+nm+' sudah Rp 0, tidak ada yang perlu direset.');return;}
   if(!await ask('Reset pemasukan '+nm+'?','Pemasukan '+nm+' ('+rp(sumT('in',a,z))+') dihitung ulang dari Rp 0. Transaksi, jadwal, invoice, dan sisa tagihan tidak dihapus dan tidak berubah. Pengeluaran tidak ikut direset. Reset bisa dibatalkan kapan saja.','Reset'))return;
   const st=DB.settings;if(!st.incReset||typeof st.incReset!=='object'||Array.isArray(st.incReset))st.incReset={};
