@@ -1582,7 +1582,7 @@ const BRAND_ICONS=['car','bus','key','pin','compass','star','send','mountain','s
 const CAT_ICON={Mobil:'car',Van:'van',Bus:'bus'};
 const SERVICE={self:'Lepas kunci',driver:'Rental + driver',out:'Charter luar kota',paket:'Paket liburan'};
 const CATS_IN=['Pembayaran sewa','DP sewa','Pelunasan','Denda / overtime','Lain-lain'];
-const CATS_OUT=['BBM','Tol','Uang cuci','Parkir','Uang makan driver','Gaji driver','Premi driver','Servis & perawatan','Pajak & asuransi','Lain-lain'];
+const CATS_OUT=['BBM','Tol','Sewa kendaraan','Uang cuci','Parkir','Uang makan driver','Gaji driver','Premi driver','Servis & perawatan','Pajak & asuransi','Lain-lain'];
 const LEADS=[['d1','H-1 (24 jam sebelum berangkat)',1440],['h3','3 jam sebelum berangkat',180],['now','Saat jadwal dimulai',0]];
 
 /* =========================================================
@@ -2105,7 +2105,7 @@ function drvPill(b){return !b.driver||!(b.premi>0)?'':drvOk(b)?'<span class="pil
 
 /* ---------- Rincian biaya & laba unit Rental + driver ---------- */
 const isDrvSvc=b=>b.service==='driver';
-const outKey=t=>{const c=String(t.cat||'').trim().toLowerCase();return c==='premi driver'?'premi':/^(bbm|bensin|solar|pertamax|pertalite|dexlite)/.test(c)?'bbm':/^tol/.test(c)?'tol':'lain';};
+const outKey=t=>{const c=String(t.cat||'').trim().toLowerCase();return c==='premi driver'?'premi':/^(bbm|bensin|solar|pertamax|pertalite|dexlite)/.test(c)?'bbm':/^tol/.test(c)?'tol':/^sewa (kendaraan|armada)/.test(c)?'sewa':'lain';};
 function histAvg(b){
   const v=vehicle(b.vehicleId);
   const pool=DB.bookings.filter(x=>x.id!==b.id&&isDrvSvc(x)&&x.status==='selesai'&&(x.vehicleId===b.vehicleId||(v&&(vehicle(x.vehicleId)||{}).cat===v.cat)));
@@ -2119,7 +2119,7 @@ function histAvg(b){
 const round1k=n=>Math.round((Number(n)||0)/1000)*1000;
 function tripCalc(b){
   const days=daysOf(b),h=histAvg(b);
-  const real={premi:0,bbm:0,tol:0,lain:0};
+  const real={premi:0,bbm:0,tol:0,sewa:0,lain:0};
   DB.transactions.forEach(t=>{if(t.bookingId!==b.id||t.type!=='out'||t.auto==='net')return;real[outKey(t)]+=Number(t.amount)||0;});
   const nt=DB.transactions.find(t=>t.auto==='net'&&t.bookingId===b.id),booked=nt?(nt.type==='in'?1:-1)*(Number(nt.amount)||0):0;
   const premi=Number(b.premi)||0;
@@ -2127,7 +2127,7 @@ function tripCalc(b){
   const estTol=Number(b.estTol)>0?Number(b.estTol):round1k(h.tol*days);
   const premiPlan=Math.max(premi,real.premi),bbmPlan=Math.max(estBbm,real.bbm),tolPlan=Math.max(estTol,real.tol);
   const total=Number(b.total)||0,paidIn=paid(b);
-  const outReal=real.premi+real.bbm+real.tol,outPlan=premiPlan+bbmPlan+tolPlan;
+  const outReal=real.premi+real.bbm+real.tol+real.sewa,outPlan=premiPlan+bbmPlan+tolPlan+real.sewa;
   return{days:days,total:total,paidIn:paidIn,rest:Math.max(0,total-paidIn),real:real,premi:premi,premiRest:Math.max(0,premi-real.premi),
     estBbm:estBbm,estTol:estTol,premiPlan:premiPlan,bbmPlan:bbmPlan,tolPlan:tolPlan,outReal:outReal,outPlan:outPlan,
     netNow:paidIn-outReal,booked:booked,netFinal:total-outPlan,margin:total>0?Math.round((total-outPlan)/total*100):0,
@@ -2171,11 +2171,12 @@ function tripHtml(b){
       <div class="ti"><div class="tn"><b>Premi driver</b><span class="tm">${driverCell}</span><span class="tm">Rencana ${rp(c.premiPlan)} · Sisa <i class="${c.premiRest?'neg':''}">${rp(c.premiRest)}</i></span></div><div class="ta">${rp(c.real.premi)}</div></div>
       <div class="ti"><div class="tn"><b>BBM</b><span class="tm">Rencana ${rp(c.bbmPlan)} · Sisa <i>${rp(sisa(c.bbmPlan,c.real.bbm))}</i></span></div><div class="ta">${rp(c.real.bbm)}</div></div>
       <div class="ti"><div class="tn"><b>Tol</b><span class="tm">Rencana ${rp(c.tolPlan)} · Sisa <i>${rp(sisa(c.tolPlan,c.real.tol))}</i></span></div><div class="ta">${rp(c.real.tol)}</div></div>
+      ${c.real.sewa>0?`<div class="ti"><div class="tn"><b>Sewa kendaraan</b><span class="tm">Diambil dari dana sewa</span></div><div class="ta">${rp(c.real.sewa)}</div></div>`:''}
       <div class="ti tt"><div class="tn"><b>Total pengeluaran</b><span class="tm">Rencana ${rp(c.outPlan)} · Sisa <i>${rp(sisa(c.outPlan,c.outReal))}</i></span></div><div class="ta">${rp(c.outReal)}</div></div>
     </div>
-    ${c.paidIn<c.outReal?`<div class="warnbox" style="margin:8px 0">${icon('alert',18)}<span>Premi, BBM, dan tol sudah melebihi dana sewa yang diterima. Pastikan DP atau pelunasan sudah dicatat.</span></div>`:''}
+    ${c.paidIn<c.outReal?`<div class="warnbox" style="margin:8px 0">${icon('alert',18)}<span>Premi, BBM, tol, dan sewa kendaraan sudah melebihi dana sewa yang diterima. Pastikan DP atau pelunasan sudah dicatat.</span></div>`:''}
     <div class="r"><span>Dana sewa diterima (DP + pelunasan)<small class="mute" style="display:block">Dana titipan sewa, bukan pemasukan</small></span><b>${rp(c.paidIn)}</b></div>
-    <div class="r"><span>Premi driver + BBM + tol</span><b>${rp(c.outReal)}</b></div>
+    <div class="r"><span>Premi driver + BBM + tol${c.real.sewa>0?' + sewa kendaraan':''}</span><b>${rp(c.outReal)}</b></div>
     <div class="r big"><span>Sisa bersih saat ini</span><b class="${c.netNow<0?'neg':'pos'}">${rp(c.netNow)}</b></div>
     ${c.real.lain>0?`<div class="r"><span>Pengeluaran lain (cuci, makan, parkir)<small class="mute" style="display:block">Dicatat sebagai pengeluaran perusahaan, tidak mengurangi sisa bersih</small></span><b>${rp(c.real.lain)}</b></div>`:''}
     <p class="tripnote">${src}</p></div>`;
