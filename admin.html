@@ -758,6 +758,49 @@ code{font-size:var(--fs-xs)}
 .tcx3 .x-t tfoot td{font-weight:700;border-top:1px solid var(--line)}
 .tcx3 .x-t tfoot td:nth-child(3){font-weight:500}
 .tcx3 .x-note{font-size:10.5px;color:var(--muted);line-height:1.45;margin:8px 0 0}
+/* Statistik armada ringkas */
+.fs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 10px}
+.fs-car{border:1px solid var(--line);background:rgba(128,128,128,.07);border-radius:12px;padding:11px 12px;min-width:0}
+.fs-n{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);min-width:0;flex-wrap:wrap}
+.fs-n span{color:var(--ink)}
+.fs-n em{font-style:normal;font-weight:500;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
+.fs-v{font-size:19px;font-weight:700;line-height:1.25;margin:6px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fs-m{font-size:12px;color:var(--muted);white-space:nowrap}
+.fs-m b{font-weight:700;font-variant-numeric:tabular-nums}
+.fs-s{font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
+.fs-sum{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:rgba(128,128,128,.07)}
+.fs-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;border-top:1px solid var(--line)}
+.fs-r:first-child{border-top:0}
+.fs-r span{font-size:13px;font-weight:600;min-width:0}
+.fs-r small{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.3}
+.fs-r b{font-size:14.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Anti tumpang tindih / keluar kolom */
+.stats .stat{min-width:0}
+.stats .stat .val{overflow-wrap:anywhere}
+.fs-car{overflow:hidden}
+.fs-v{font-size:clamp(15px,4.6vw,19px)}
+.fs-m{white-space:normal;overflow-wrap:anywhere}
+.fs-m b{white-space:nowrap}
+.fs-r span{overflow-wrap:anywhere}
+.fs-r b{font-size:clamp(13px,3.9vw,14.5px)}
+.tcx3 .x-top{flex-wrap:wrap}
+.tcx3 .x-top>div:first-child{min-width:0;flex:1 1 auto}
+.tcx3 .x-top>div:first-child b{display:block;font-size:clamp(17px,5.4vw,21px);overflow-wrap:anywhere}
+.tcx3 .x-dana{margin-left:auto}
+.tcx3 .x-t{table-layout:fixed}
+.tcx3 .x-t th:nth-child(2),.tcx3 .x-t th:nth-child(3){width:27%}
+.tcx3 .x-t td:first-child{overflow-wrap:anywhere}
+.tcx3 .x-t td:first-child .pill{white-space:nowrap}
+.tcx3 .x-t td{overflow:hidden}
+.tcx3 .x-note,.tcx3 .tx-note{overflow-wrap:anywhere}
+.pt-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pt-t col.c{width:24%}
+.pt-t th{color:var(--muted);font-weight:600;font-size:11px;text-align:right;padding:4px 0 6px;border-bottom:1px solid var(--line)}
+.pt-t td{text-align:right;padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.pt-t th:first-child,.pt-t td:first-child{text-align:left;padding-right:8px;overflow-wrap:anywhere}
+.pt-t td:first-child b{display:block;font-weight:600;font-size:13px}
+.pt-t td:first-child small{display:block;color:var(--muted);font-size:10.5px;line-height:1.35;font-weight:400}
+.pt-t tfoot td{font-weight:700;border-bottom:0;border-top:1.5px solid var(--line)}
 
 /* Kalender ringkas di halaman awal */
 .cal.sm .dh{padding:6px 2px;font-size:11.5px}
@@ -863,6 +906,18 @@ code{font-size:var(--fs-xs)}
 .login-card .lg-ver{display:block;text-align:center;margin-top:14px;color:var(--muted)}
 .login-card.shake{animation:lgshake .35s}
 @keyframes lgshake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+/* Login sidik jari */
+.fp-wrap{text-align:center;margin:2px 0 14px}
+.fp-btn{position:relative;width:96px;height:96px;border-radius:50%;border:0;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;margin:0 auto 12px;cursor:pointer}
+.fp-btn::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--primary);opacity:.35;animation:fpPulse 2.2s ease-out infinite}
+.fp-btn.busy{opacity:.7}
+.fp-btn.busy::after{animation-duration:.9s}
+.fp-t{font-weight:700;font-size:15px}
+.fp-s{color:var(--muted);font-size:12.5px;line-height:1.4;margin:3px 0 12px}
+.fp-alt{border:0;background:none;color:var(--primary);font-weight:700;font-size:13.5px;padding:8px 12px}
+@keyframes fpPulse{0%{transform:scale(.92);opacity:.45}100%{transform:scale(1.18);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fp-btn::after{animation:none}}
+.lg-fields[hidden]{display:none}
 
 /* ===== Tema, tata letak, editor ===== */
 #app{zoom:var(--zoom,1)}
@@ -1561,6 +1616,7 @@ const IC={
   truck:'<path d="M2 6h11v10H2zM13 9h5l3 3v4h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
   bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  fingerprint:'<path d="M18.9 7a8 8 0 0 1 1.1 5v1a6 6 0 0 0 .8 3"/><path d="M8 11a4 4 0 0 1 8 0v1a10 10 0 0 0 2 6"/><path d="M12 11v2a14 14 0 0 0 2.5 8"/><path d="M8 15a18 18 0 0 0 1.8 6"/><path d="M4.9 19a22 22 0 0 1-.9-7v-1a8 8 0 0 1 12-6.95"/>',
   layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
   heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
   dashboard:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -2264,6 +2320,12 @@ const Auth={
     render();tick();toast('Selamat datang, '+u+'.');
     if(this.pending){const id=this.pending;this.pending='';setTimeout(()=>{if(getB(id))viewBooking(id);},300);}
   },
+  enter(u){
+    this.fails=0;this.ok=true;
+    try{sessionStorage.setItem(this.S,'1');}catch(e){}
+    render();tick();toast('Selamat datang, '+u+'.');
+    if(this.pending){const id=this.pending;this.pending='';setTimeout(()=>{if(getB(id))viewBooking(id);},300);}
+  },
   logout(){
     this.ok=false;try{sessionStorage.removeItem(this.S);}catch(e){}
     ['#modal-root','#confirm-root','#dp-root'].forEach(q=>{const e=$(q);if(e)e.innerHTML='';});
@@ -2273,6 +2335,25 @@ const Auth={
   }
 };
 Auth.restore();
+/* Masuk dengan sidik jari (WebAuthn, sensor bawaan ponsel). Hanya penghalang tampilan di perangkat ini, seperti login password. */
+const Fp={
+  K:'rental-fp',auto:false,
+  id(){return Auth.rd(this.K)||'';},
+  on(){return !!this.id();},
+  b64(b){let s='';new Uint8Array(b).forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');},
+  raw(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;},
+  async avail(){try{return !!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());}catch(e){return false;}},
+  async enable(){
+    const u=Auth.cred().u,c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Admin '+(DB.settings.brand||'Rental')},
+      user:{id:new TextEncoder().encode('admin-'+u),name:u,displayName:u},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+    Auth.wr(this.K,this.b64(c.rawId));
+  },
+  async verify(){
+    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),userVerification:'required',timeout:60000,
+      allowCredentials:[{type:'public-key',id:this.raw(this.id()),transports:['internal']}]}});
+  }
+};
 function renderLogin(){
   if($('#login-form'))return;
   applyTheme();
@@ -2281,13 +2362,17 @@ function renderLogin(){
     <div class="logo">${icon(s.icon,26)}</div>
     <h1>${esc(s.brand)}</h1>
     <p class="lg-sub">${esc(TX('login_s'))}</p>
+    ${Fp.on()?`<div class="fp-wrap"><button type="button" class="fp-btn" id="fp-go" data-act="fp-login" aria-label="Masuk dengan sidik jari">${icon('fingerprint',48)}</button><div class="fp-t">Sentuh sensor sidik jari</div><div class="fp-s">Buka dashboard dengan sidik jari seperti di layar ponsel</div><button type="button" class="fp-alt" data-act="fp-pw">Masuk dengan password</button></div>`:''}
+    <div id="lg-err" class="lg-err" role="alert" hidden></div>
+    <div class="lg-fields" ${Fp.on()?'hidden':''}>
     <label class="fld"><span>Username</span><input id="lg-u" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(rm?rm.u:'')}"></label>
     <label class="fld"><span>Password</span><div class="pw"><input id="lg-p" name="password" type="password" autocomplete="current-password" value="${esc(rm?rm.p:'')}"><button type="button" class="pwt" data-act="pw-toggle">Lihat</button></div></label>
     <label class="chk"><input type="checkbox" id="lg-r" ${rm||!Auth.rd(Auth.R)?'checked':''}> Ingat username dan password</label>
-    <div id="lg-err" class="lg-err" role="alert" hidden></div>
     <button class="btn primary block" id="lg-go" type="submit">${esc(TX('login_b'))}</button>
+    </div>
     <small class="lg-ver">Versi ${APP_VERSION}</small>
   </form></div>`;
+  if(Fp.on()){if(!Fp.auto){Fp.auto=true;setTimeout(()=>{if($('#fp-go')&&!Auth.ok)actions['fp-login']({auto:1},$('#fp-go'));},500);}return;}
   const f=rm?$('#lg-go'):$('#lg-u');if(f)f.focus();
 }
 /* =========================================================
@@ -2530,16 +2615,17 @@ function rsNote(k,on,text,act){return on&&RS_OPEN[k]?`<div class="rs-note"><span
 function fleetCard(){
   const now=new Date(),a=firstOfMonth(now),z=new Date(now.getFullYear(),now.getMonth()+1,1),F=fleetStats(a,z),M=statMonths(6),A=fFloor(new Date(2000,0,1)),Z=new Date(2100,0,1),allIn=sumT('in',A,Z),allNet=allIn-sumT('out',A,Z),allPers=sumT('in',A,Z,true)-sumT('out',A,Z,true);
   const sm=f=>M.reduce((t,m)=>t+f(m),0),cls=n=>n<0?'neg':'pos';
-  const box=x=>`<div class="stat"><div class="lbl">${icon('car',15)} ${esc(x.name)}${x.v?', '+esc(x.v.plate||'-'):''}</div><div class="val">${rp(x.inc)}</div><small class="mute">Bersih <b class="${cls(x.net)}">${rp(x.net)}</b>, ${x.trips} sewa, ${x.days} hari</small><div class="mute" style="font-size:12.5px;margin-top:3px">${x.sch.selesai} selesai, ${x.sch.berjalan} berjalan, ${x.sch.terjadwal} akan mulai</div></div>`;
+  const box=x=>`<div class="fs-car"><div class="fs-n">${icon('car',14)}<span>${esc(x.name)}</span>${x.v?`<em>${esc(x.v.plate||'-')}</em>`:''}</div><div class="fs-v">${rp(x.inc)}</div><div class="fs-m">Bersih <b class="${cls(x.net)}">${rp(x.net)}</b></div><div class="fs-s">${x.trips} sewa · ${x.days} hari</div><div class="fs-s">${x.sch.selesai} selesai · ${x.sch.berjalan} berjalan · ${x.sch.terjadwal} akan mulai</div></div>`;
   const row=m=>`<tr><td>${m.l}</td><td>${rp(m.f[0].inc)}</td><td>${rp(m.f[1].inc)}</td><td>${rp(m.tin)}</td><td>${rp(m.tout)}</td><td class="${cls(m.tin-m.tout)}">${rp(m.tin-m.tout)}</td><td class="${cls(m.pnet)}">${rp(m.pnet)}</td></tr>`;
   return `<div class="card" style="margin-top:16px"><div class="card-h wrapx"><h3>${icon('car',18)} Statistik pendapatan Innova Reborn dan Xenia</h3><div class="top-actions">${rsChip('fleet',fFrom())}<button class="btn sm" data-act="fleet-reset">${icon('reset',15)} Reset statistik</button><button class="btn sm" data-act="inc-print">${icon('download',15)} Cetak PDF / Excel</button></div></div>
   <div class="card-b"><p class="mute" style="font-size:13px;margin:4px 0 0">Pendapatan bulan ${MONTHS[now.getMonth()]} per armada, dihitung dari transaksi yang tertaut ke jadwal.</p>
   ${rsNote('fleet',fFrom(),fFrom()?`Statistik dihitung ulang sejak ${fDate(fFrom())}. Data lama tidak dihapus.`:'','fleet-unreset')}
   
-  <div class="stats">${F.map(box).join('')}
-    <div class="stat"><div class="lbl">${icon('wallet',15)} Total semua pendapatan</div><div class="val">${rp(allIn)}</div><small class="mute">Seluruh pemasukan tercatat</small></div>
-    <div class="stat"><div class="lbl">${icon('bolt',15)} Pendapatan bersih</div><div class="val ${cls(allNet)}">${rp(allNet)}</div><small class="mute">Booking Xenia dan Innova Reborn</small></div>
-    <div class="stat"><div class="lbl">${icon('wallet',15)} Pendapatan pribadi</div><div class="val ${cls(allPers)}">${rp(allPers)}</div><small class="mute">Booking armada selain Xenia dan Innova</small></div></div>
+  <div class="fs-grid">${F.map(box).join('')}</div>
+  <div class="fs-sum">
+    <div class="fs-r"><span>Total semua pendapatan<small>Seluruh pemasukan tercatat</small></span><b>${rp(allIn)}</b></div>
+    <div class="fs-r"><span>Pendapatan bersih<small>Booking Xenia dan Innova Reborn</small></span><b class="${cls(allNet)}">${rp(allNet)}</b></div>
+    <div class="fs-r"><span>Pendapatan pribadi<small>Booking armada selain Xenia dan Innova</small></span><b class="${cls(allPers)}">${rp(allPers)}</b></div></div>
   ${chartFleet(M)}
   <div class="tscroll"><table class="ftab"><thead><tr><th>Bulan</th><th>Innova Reborn</th><th>Xenia</th><th>Total pendapatan</th><th>Pengeluaran</th><th>Pendapatan bersih</th><th>Pendapatan pribadi</th></tr></thead><tbody>${M.slice().reverse().map(row).join('')}</tbody>
   <tfoot><tr><td>Total 6 bulan</td><td>${rp(sm(m=>m.f[0].inc))}</td><td>${rp(sm(m=>m.f[1].inc))}</td><td>${rp(sm(m=>m.tin))}</td><td>${rp(sm(m=>m.tout))}</td><td class="${cls(sm(m=>m.tin-m.tout))}">${rp(sm(m=>m.tin-m.tout))}</td><td class="${cls(sm(m=>m.pnet))}">${rp(sm(m=>m.pnet))}</td></tr></tfoot></table></div>${schedHtml(fFloor(a),z,now)}</div></div>`;
@@ -2659,8 +2745,8 @@ function vKeuangan(){
   const PL=list.filter(isPers),pIn=PL.filter(t=>t.type==='in').reduce((x,t)=>x+(Number(t.amount)||0),0),pOut=PL.filter(t=>t.type==='out').reduce((x,t)=>x+(Number(t.amount)||0),0);
   const PB={};PL.forEach(t=>{const r=PB[t.bookingId]||(PB[t.bookingId]={b:getB(t.bookingId),i:0,o:0,d:pd(t.date)});const m=Number(t.amount)||0;if(t.type==='in')r.i+=m;else r.o+=m;if(pd(t.date)>r.d)r.d=pd(t.date);});
   const PR=Object.values(PB).sort((x,y)=>y.d-x.d);
-  const persCard=()=>`<div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('wallet',18)} Tabel pendapatan pribadi</h3></div><div class="card-b"><p class="mute" style="font-size:13px;margin:4px 0 8px">Dari booking yang armadanya bukan Xenia atau Innova Reborn, bulan ${MONTHS[a.getMonth()]} ${a.getFullYear()}.</p>
-    <div class="tscroll">${PR.length?`<table class="ftab l"><thead><tr><th>Tanggal</th><th>Kode</th><th>Pelanggan</th><th>Armada</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th class="r">Pendapatan pribadi</th></tr></thead><tbody>${PR.map(r=>{const v=r.b?vehicle(r.b.vehicleId):null,n=r.i-r.o;return `<tr data-act="view-booking" data-id="${r.b?r.b.id:''}" style="cursor:pointer"><td>${fDate(r.d)}</td><td>${esc(r.b?r.b.code:'-')}</td><td>${esc(r.b?r.b.customer:'-')}</td><td>${esc(v?v.name:'-')}</td><td class="r">${rp(r.i)}</td><td class="r">${rp(r.o)}</td><td class="r ${n<0?'neg':'pos'}">${rp(n)}</td></tr>`;}).join('')}</tbody><tfoot><tr><td colspan="4">Total ${PR.length} booking</td><td class="r">${rp(pIn)}</td><td class="r">${rp(pOut)}</td><td class="r ${pIn-pOut<0?'neg':'pos'}">${rp(pIn-pOut)}</td></tr></tfoot></table>`:`<p class="mute" style="padding:10px 0">Belum ada pendapatan pribadi pada bulan ini.</p>`}</div></div></div>`;
+  const persCard=()=>`<div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('wallet',18)} Tabel pendapatan pribadi</h3></div><div class="card-b"><p class="mute" style="font-size:13px;margin:4px 0 8px">Booking armada selain Xenia dan Innova Reborn (angka dalam Rp), bulan ${MONTHS[a.getMonth()]} ${a.getFullYear()}.</p>
+    <div>${PR.length?`<table class="pt-t"><colgroup><col><col class="c"><col class="c"><col class="c"></colgroup><thead><tr><th>Booking</th><th>Masuk</th><th>Keluar</th><th>Pribadi</th></tr></thead><tbody>${PR.map(r=>{const v=r.b?vehicle(r.b.vehicleId):null,n=r.i-r.o,k=x=>rp(x).replace(/^Rp\s?/,'');return `<tr data-act="view-booking" data-id="${r.b?r.b.id:''}" style="cursor:pointer"><td><b>${esc(r.b?r.b.customer:'-')}</b><small>${fDate(r.d)} · ${esc(r.b?r.b.code:'-')} · ${esc(v?v.name:'-')}</small></td><td>${k(r.i)}</td><td>${k(r.o)}</td><td class="${n<0?'neg':'pos'}">${k(n)}</td></tr>`;}).join('')}</tbody><tfoot><tr><td>Total ${PR.length} booking</td><td>${rp(pIn).replace(/^Rp\s?/,'')}</td><td>${rp(pOut).replace(/^Rp\s?/,'')}</td><td class="${pIn-pOut<0?'neg':'pos'}">${rp(pIn-pOut).replace(/^Rp\s?/,'')}</td></tr></tfoot></table>`:`<p class="mute" style="padding:10px 0">Belum ada pendapatan pribadi pada bulan ini.</p>`}</div></div></div>`;
   const q=state.fq.trim().toLowerCase();
   const rows=all.filter(t=>state.fType==='all'||(state.fType==='hold'?t.hold:(!t.hold&&t.type===state.fType))).filter(t=>{if(!q)return true;const bk=getB(t.bookingId);return [t.cat,t.note,bk&&bk.customer,bk&&bk.code].join(' ').toLowerCase().includes(q);})
     .sort((x,y)=>pd(y.date)-pd(x.date)||String(y.id).localeCompare(String(x.id)));
@@ -2750,6 +2836,7 @@ function vPengaturan(){
         ${fld('Password saat ini',`<input id="acc-cur" type="password" autocomplete="current-password">`,'Wajib diisi untuk menyimpan perubahan.')}
         <div class="grid2">${fld('Password baru',`<input id="acc-new" type="password" autocomplete="new-password">`,'Kosongkan jika password tidak diubah.')}${fld('Ulangi password baru',`<input id="acc-new2" type="password" autocomplete="new-password">`)}</div>
         ${btn('save-account','Simpan akun','primary')}`)}
+      ${row('Masuk dengan sidik jari',Fp.on()?'Aktif. Halaman login membuka sensor sidik jari lebih dulu.':'Isi Password saat ini di atas, lalu tekan Aktifkan. Butuh sensor sidik jari atau kunci layar di ponsel.',Fp.on()?btn('fp-disable','Nonaktifkan'):btn('fp-enable','Aktifkan','primary'))}
       ${row('Keluar dari dashboard','Akun ini tersimpan di perangkat ini saja dan tidak ikut cadangan atau penyimpanan online.',btn('logout','Keluar'))}
     </div>`,
     tema:()=>`<div class="scard">
@@ -3567,6 +3654,26 @@ actions['ui-import']=()=>{const f=$('#imp-th');if(f)f.click();};
 actions['clr-auto']=d=>{delete DB.settings.ui.c[d.k];save();render();};
 actions['ui-set']=d=>{DB.settings.ui[d.k]=isNaN(d.v)?d.v:Number(d.v);save();render();};
 actions['pw-toggle']=(d,el)=>{const i=$('#lg-p');if(!i)return;const show=i.type==='password';i.type=show?'text':'password';el.textContent=show?'Sembunyikan':'Lihat';};
+actions['fp-pw']=(d,el)=>{const f=$('.lg-fields');if(f){f.hidden=false;}if(el)el.hidden=true;const u=$('#lg-u');if(u)u.focus();};
+actions['fp-login']=async(d,el)=>{
+  const b=$('#fp-go'),err=$('#lg-err'),silent=d&&d.auto,fail=m=>{if(!err)return;err.textContent=m;err.hidden=false;const c=$('#login-form');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}};
+  if(!Fp.on()||(b&&b.classList.contains('busy')))return;
+  if(b)b.classList.add('busy');if(err)err.hidden=true;
+  try{await Fp.verify();Auth.enter(Auth.cred().u);}
+  catch(e){
+    if(b)b.classList.remove('busy');
+    if(e&&e.name==='NotAllowedError'){if(!silent)fail('Sidik jari dibatalkan atau tidak cocok. Coba lagi atau masuk dengan password.');}
+    else{fail('Sidik jari belum bisa dipakai di aplikasi ini. Masuk dengan password.');actions['fp-pw']({}, $('.fp-alt'));}
+  }
+};
+actions['fp-enable']=async()=>{
+  const c=Auth.cred(),cur=($('#acc-cur')||{}).value||'';
+  if(!Auth.check(c.u,cur)){toast('Isi Password saat ini dengan benar dulu.','bad');return;}
+  if(!await Fp.avail()){toast('Sidik jari belum didukung di aplikasi ini. Coba buka lewat Chrome.','bad');return;}
+  try{await Fp.enable();toast('Sidik jari aktif. Login berikutnya cukup sentuh sensor.');render();}
+  catch(e){toast(e&&e.name==='NotAllowedError'?'Pendaftaran sidik jari dibatalkan.':'Sidik jari gagal diaktifkan di perangkat ini.','bad');}
+};
+actions['fp-disable']=async()=>{if(!await ask('Nonaktifkan sidik jari?','Login akan kembali memakai username dan password.','Nonaktifkan'))return;Auth.rm(Fp.K);toast('Sidik jari dinonaktifkan.');render();};
 actions.logout=async()=>{if(!await ask('Keluar dari dashboard?','Anda perlu login lagi untuk membuka dashboard.','Keluar'))return;Auth.logout();};
 actions['save-account']=()=>{
   const u=$('#acc-u').value.trim(),cur=$('#acc-cur').value,n1=$('#acc-new').value,n2=$('#acc-new2').value,c=Auth.cred();
