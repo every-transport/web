@@ -740,6 +740,24 @@ code{font-size:var(--fs-xs)}
 .moneybox.net .r small{margin-top:2px;line-height:1.45}
 .moneybox.net .big{align-items:center;font-size:17px}
 .moneybox.net .tripnote{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:var(--fs-sm,13px);line-height:1.6}
+/* Rincian biaya ringkas v3 (Detail jadwal) */
+.tcx3{padding:12px 14px}
+.tcx3 .x-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-bottom:8px}
+.tcx3 small{display:block;color:var(--muted);font-size:10.5px;font-weight:500;letter-spacing:.3px;text-transform:uppercase}
+.tcx3 .x-top>div:first-child b{font-size:21px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.tcx3 .x-dana{text-align:right}
+.tcx3 .x-dana b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.tcx3 .x-t{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tcx3 .x-t th{color:var(--muted);font-weight:500;font-size:10.5px;text-align:right;padding:5px 0;border-top:1px solid var(--line)}
+.tcx3 .x-t td{text-align:right;padding:5px 0;white-space:nowrap;border-top:1px solid var(--line)}
+.tcx3 .x-t tbody tr:first-child td{border-top:0}
+.tcx3 .x-t th:first-child,.tcx3 .x-t td:first-child{text-align:left;white-space:normal;padding-right:8px;font-weight:500}
+.tcx3 .x-t td:first-child em{display:block;font-style:normal;font-weight:400;font-size:10.5px;color:var(--muted);line-height:1.3}
+.tcx3 .x-t td:nth-child(3){color:var(--muted)}
+.tcx3 .x-t td.ov{color:var(--bad);font-weight:600}
+.tcx3 .x-t tfoot td{font-weight:700;border-top:1px solid var(--line)}
+.tcx3 .x-t tfoot td:nth-child(3){font-weight:500}
+.tcx3 .x-note{font-size:10.5px;color:var(--muted);line-height:1.45;margin:8px 0 0}
 
 /* Kalender ringkas di halaman awal */
 .cal.sm .dh{padding:6px 2px;font-size:11.5px}
@@ -2165,21 +2183,19 @@ function tripHtml(b){
   const c=tripCalc(b),sisa=(p,r)=>Math.max(0,p-r);
   const src=c.src==='manual'?'Estimasi BBM dan tol diambil dari isian di form booking.':c.src==='riwayat'?`Estimasi BBM dan tol diambil dari rata-rata ${c.hn} sewa Rental + driver yang sudah selesai.`:'Belum ada estimasi BBM dan tol. Isi lewat Ubah booking, atau catat pengeluarannya langsung.';
   const driverCell=b.driver?`${esc(b.driver)} ${c.premi>0?drvPill(b):''}`:'Driver belum dipilih';
-  return `<div class="moneybox net">
-    <p style="font-weight:600;margin:0 0 4px">${icon('wallet',16)} Rincian biaya dan pemasukan bersih</p>
-    <div class="tl">
-      <div class="ti"><div class="tn"><b>Premi driver</b><span class="tm">${driverCell}</span><span class="tm">Rencana ${rp(c.premiPlan)} · Sisa <i class="${c.premiRest?'neg':''}">${rp(c.premiRest)}</i></span></div><div class="ta">${rp(c.real.premi)}</div></div>
-      <div class="ti"><div class="tn"><b>BBM</b><span class="tm">Rencana ${rp(c.bbmPlan)} · Sisa <i>${rp(sisa(c.bbmPlan,c.real.bbm))}</i></span></div><div class="ta">${rp(c.real.bbm)}</div></div>
-      <div class="ti"><div class="tn"><b>Tol</b><span class="tm">Rencana ${rp(c.tolPlan)} · Sisa <i>${rp(sisa(c.tolPlan,c.real.tol))}</i></span></div><div class="ta">${rp(c.real.tol)}</div></div>
-      ${c.real.sewa>0?`<div class="ti"><div class="tn"><b>Sewa kendaraan</b><span class="tm">Diambil dari dana sewa</span></div><div class="ta">${rp(c.real.sewa)}</div></div>`:''}
-      <div class="ti tt"><div class="tn"><b>Total pengeluaran</b><span class="tm">Rencana ${rp(c.outPlan)} · Sisa <i>${rp(sisa(c.outPlan,c.outReal))}</i></span></div><div class="ta">${rp(c.outReal)}</div></div>
-    </div>
-    ${c.paidIn<c.outReal?`<div class="warnbox" style="margin:8px 0">${icon('alert',18)}<span>Premi, BBM, tol, dan sewa kendaraan sudah melebihi dana sewa yang diterima. Pastikan DP atau pelunasan sudah dicatat.</span></div>`:''}
-    <div class="r"><span>Dana sewa diterima (DP + pelunasan)<small class="mute" style="display:block">Dana titipan sewa, bukan pemasukan</small></span><b>${rp(c.paidIn)}</b></div>
-    <div class="r"><span>Premi driver + BBM + tol${c.real.sewa>0?' + sewa kendaraan':''}</span><b>${rp(c.outReal)}</b></div>
-    <div class="r big"><span>Sisa bersih saat ini</span><b class="${c.netNow<0?'neg':'pos'}">${rp(c.netNow)}</b></div>
-    ${c.real.lain>0?`<div class="r"><span>Pengeluaran lain (cuci, makan, parkir)<small class="mute" style="display:block">Dicatat sebagai pengeluaran perusahaan, tidak mengurangi sisa bersih</small></span><b>${rp(c.real.lain)}</b></div>`:''}
-    <p class="tripnote">${src}</p></div>`;
+  const n=x=>rp(x).replace(/^Rp\s?/,'');
+  const tr=(l,sub,plan,real)=>`<tr><td>${l}${sub?`<em>${sub}</em>`:''}</td><td class="${plan>0&&real>plan?'ov':''}">${n(real)}</td><td>${plan==null?'':n(plan)}</td></tr>`;
+  return `<div class="moneybox net tcx3">
+    <div class="x-top"><div><small>Sisa bersih saat ini</small><b class="${c.netNow<0?'neg':'pos'}">${rp(c.netNow)}</b></div><div class="x-dana"><small>Dana sewa diterima</small><b>${rp(c.paidIn)}</b></div></div>
+    <table class="x-t"><thead><tr><th>Biaya (Rp)</th><th>Terpakai</th><th>Rencana</th></tr></thead><tbody>
+      ${tr('Premi driver',driverCell,c.premiPlan,c.real.premi)}
+      ${tr('BBM','',c.bbmPlan,c.real.bbm)}
+      ${tr('Tol','',c.tolPlan,c.real.tol)}
+      ${c.real.sewa>0?tr('Sewa kendaraan','Dari dana sewa',null,c.real.sewa):''}
+    </tbody><tfoot>${tr('Total biaya','',c.outPlan,c.outReal)}</tfoot></table>
+    ${c.paidIn<c.outReal?`<div class="warnbox" style="margin:8px 0 0">${icon('alert',16)}<span>Biaya melebihi dana sewa diterima. Pastikan DP atau pelunasan sudah dicatat.</span></div>`:''}
+    ${c.real.lain>0?`<p class="x-note">Pengeluaran lain ${rp(c.real.lain)} (cuci, makan, parkir) tidak mengurangi sisa bersih.</p>`:''}
+    <p class="x-note">${src} Dana sewa adalah titipan, bukan pemasukan.</p></div>`;
 }
 function rel(b){
   const st=eff(b),n=Date.now(),s=pd(b.start).getTime(),e=pd(b.end).getTime();
