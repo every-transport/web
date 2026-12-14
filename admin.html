@@ -788,7 +788,7 @@ code{font-size:var(--fs-xs)}
 .tcx3 .x-top>div:first-child b{display:block;font-size:clamp(17px,5.4vw,21px);overflow-wrap:anywhere}
 .tcx3 .x-dana{margin-left:auto}
 .tcx3 .x-t{table-layout:fixed}
-.tcx3 .x-t th:nth-child(2),.tcx3 .x-t th:nth-child(3){width:27%}
+.tcx3 .x-t th:nth-child(2){width:38%}
 .tcx3 .x-t td:first-child{overflow-wrap:anywhere}
 .tcx3 .x-t td:first-child .pill{white-space:nowrap}
 .tcx3 .x-t td{overflow:hidden}
@@ -2257,10 +2257,10 @@ function tripHtml(b){
   const src=c.src==='manual'?'Estimasi BBM dan tol diambil dari isian di form booking.':c.src==='riwayat'?`Estimasi BBM dan tol diambil dari rata-rata ${c.hn} sewa Rental + driver yang sudah selesai.`:'Belum ada estimasi BBM dan tol. Isi lewat Ubah booking, atau catat pengeluarannya langsung.';
   const driverCell=b.driver?`${esc(b.driver)} ${c.premi>0?drvPill(b):''}`:'Driver belum dipilih';
   const n=x=>rp(x).replace(/^Rp\s?/,'');
-  const tr=(l,sub,plan,real)=>`<tr><td>${l}${sub?`<em>${sub}</em>`:''}</td><td class="${plan>0&&real>plan?'ov':''}">${n(real)}</td><td>${plan==null?'':n(plan)}</td></tr>`;
+  const tr=(l,sub,plan,real)=>`<tr><td>${l}${sub?`<em>${sub}</em>`:''}</td><td class="${plan>0&&real>plan?'ov':''}">${n(real)}</td></tr>`;
   return `<div class="moneybox net tcx3">
     <div class="x-top"><div><small>Sisa bersih saat ini</small><b class="${c.netNow<0?'neg':'pos'}">${rp(c.netNow)}</b></div><div class="x-dana"><small>Dana sewa diterima</small><b>${rp(c.paidIn)}</b></div></div>
-    <table class="x-t"><thead><tr><th>Biaya (Rp)</th><th>Terpakai</th><th>Rencana</th></tr></thead><tbody>
+    <table class="x-t"><thead><tr><th>Biaya (Rp)</th><th>Terpakai</th></tr></thead><tbody>
       ${tr('Premi driver',driverCell,c.premiPlan,c.real.premi)}
       ${tr('BBM','',c.bbmPlan,c.real.bbm)}
       ${tr('Tol','',c.tolPlan,c.real.tol)}
@@ -2268,7 +2268,7 @@ function tripHtml(b){
     </tbody><tfoot>${tr('Total biaya','',c.outPlan,c.outReal)}</tfoot></table>
     ${c.paidIn<c.outReal?`<div class="warnbox" style="margin:8px 0 0">${icon('alert',16)}<span>Biaya melebihi dana sewa diterima. Pastikan DP atau pelunasan sudah dicatat.</span></div>`:''}
     ${c.real.lain>0?`<p class="x-note">Pengeluaran lain ${rp(c.real.lain)} (cuci, makan, parkir) tidak mengurangi sisa bersih.</p>`:''}
-    <p class="x-note">${src} Dana sewa adalah titipan, bukan pemasukan.</p></div>`;
+    <p class="x-note">Dana sewa adalah titipan, bukan pemasukan.</p></div>`;
 }
 function rel(b){
   const st=eff(b),n=Date.now(),s=pd(b.start).getTime(),e=pd(b.end).getTime();
