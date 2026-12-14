@@ -1538,6 +1538,22 @@ img,svg{max-width:100%}
 .rs-note>span{flex:1 1 220px}
 .rs-note>div{display:flex;flex-wrap:wrap;gap:8px}
 
+/* Tombol aksi detail jadwal: 3 warna (hijau masuk, merah keluar, netral dokumen) */
+.qa{margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.qa-h{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#8a94a6);margin:4px 2px 0}
+.qa-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px;font-size:12px}
+.qa-b{--c:var(--mute,#8a94a6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:6px 2px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);background:color-mix(in srgb,var(--c) 10%,var(--surface));color:var(--ink);font:inherit;font-size:1em;font-weight:650;line-height:1.1;text-align:center;text-decoration:none;cursor:pointer;min-width:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .15s}
+.qa-b:active{transform:scale(.94);background:color-mix(in srgb,var(--c) 22%,var(--surface))}
+.qa-b svg{width:17px;height:17px;flex:none;color:var(--c)}
+.qa-b span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.qa-b.c-in{--c:#22b07d}.qa-b.c-out{--c:#ef5b68}
+.qa-b.c-doc{--c:var(--mute,#8a94a6);background:var(--surface);border-color:var(--line)}
+.qa-b.c-doc svg{color:var(--ink);opacity:.75}
+.qa-foot{display:flex;gap:6px;margin-top:2px}
+.qa-foot .btn{flex:1 1 0;min-width:0;min-height:34px;font-size:12.5px;white-space:normal;line-height:1.15;padding:6px 8px}
+.btn.rst{color:#ef5b68;border-color:color-mix(in srgb,#ef5b68 40%,transparent);background:transparent;box-shadow:none}
+.qa-reset{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid var(--line);border-left:3px solid #ef5b68;border-radius:10px;font-size:12px}
+.qa-reset span{flex:1}
 </style>
 </head>
 <body>
@@ -2074,7 +2090,7 @@ function dtField(label,name,val){
   const times=TIMES.includes(t)?TIMES:TIMES.concat(t).sort();
   const opts=times.map(x=>`<option value="${x}" ${x===t?'selected':''}>${x.replace(':','.')}</option>`).join('');
   return `<div class="fld dtf" data-dt="${name}"><span>${label}</span>
-    <button type="button" class="dbtn" aria-label="${esc(label)} - pilih tanggal">${icon('calendar',18)}<b>${esc(fDay(d))}</b></button>
+    <button type="button" class="dbtn" aria-label="${esc(label)} - pilih tanggal">${icon('calendar',17)}<b>${esc(fDay(d))}</b></button>
     <div class="tstep"><button type="button" class="tbtn" data-step="-30" aria-label="Mundur 30 menit">&minus;</button>
       <select data-p="t" aria-label="${esc(label)} - jam">${opts}</select>
       <button type="button" class="tbtn" data-step="30" aria-label="Maju 30 menit">+</button></div>
@@ -2144,7 +2160,8 @@ const empty=(ic,text,btn)=>`<div class="empty"><div class="vic">${icon(ic,24)}</
 const vehicle=id=>DB.vehicles.find(v=>v.id===id);
 const getB=id=>DB.bookings.find(b=>b.id===id);
 const paid=b=>DB.transactions.filter(t=>t.bookingId===b.id&&t.type==='in'&&t.auto!=='net').reduce((x,t)=>x+(Number(t.amount)||0),0);
-const costOf=b=>DB.transactions.filter(t=>t.bookingId===b.id&&t.type==='out'&&t.auto!=='net').reduce((x,t)=>x+(Number(t.amount)||0),0);
+const expOff=(b,t)=>!!(b&&b.expReset&&Array.isArray(b.expReset.ids)&&b.expReset.ids.indexOf(t.id)>-1);
+const costOf=b=>DB.transactions.filter(t=>t.bookingId===b.id&&t.type==='out'&&t.auto!=='net'&&!expOff(b,t)).reduce((x,t)=>x+(Number(t.amount)||0),0);
 function eff(b){
   if(b.status==='batal'||b.status==='selesai')return b.status;
   return Date.now()<pd(b.start).getTime()?'terjadwal':'berjalan';
@@ -2194,7 +2211,7 @@ const round1k=n=>Math.round((Number(n)||0)/1000)*1000;
 function tripCalc(b){
   const days=daysOf(b),h=histAvg(b);
   const real={premi:0,bbm:0,tol:0,sewa:0,lain:0};
-  DB.transactions.forEach(t=>{if(t.bookingId!==b.id||t.type!=='out'||t.auto==='net')return;real[outKey(t)]+=Number(t.amount)||0;});
+  DB.transactions.forEach(t=>{if(t.bookingId!==b.id||t.type!=='out'||t.auto==='net'||expOff(b,t))return;real[outKey(t)]+=Number(t.amount)||0;});
   const nt=DB.transactions.find(t=>t.auto==='net'&&t.bookingId===b.id),booked=nt?(nt.type==='in'?1:-1)*(Number(nt.amount)||0):0;
   const premi=Number(b.premi)||0;
   const estBbm=Number(b.estBbm)>0?Number(b.estBbm):round1k(h.bbm*days);
@@ -2656,7 +2673,7 @@ function vDashboard(){
     <div class="hero-tbl" role="group" aria-label="Ringkasan keuangan ${MONTHS[now.getMonth()]}"><div class="ht-cap">Ringkasan ${MONTHS[now.getMonth()]}</div>
       <div class="ht-grid"><div class="ht-c big"><span>Pemasukan</span><b>${rp(inc)}</b></div><div class="ht-c big"><span>Pengeluaran</span><b>${rp(exp)}</b></div>
         <div class="ht-c"><span>Pemasukan Xenia</span><b>${rp(HF[1].inc)}</b></div><div class="ht-c"><span>Pemasukan Innova Reborn</span><b>${rp(HF[0].inc)}</b></div></div></div></div>
-  <div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('calendar',18)} Kalender jadwal</h3><button class="btn sm" data-act="go-jadwal" data-tab="upcoming">Lihat jadwal</button></div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('calendar',17)} Kalender jadwal</h3><button class="btn sm" data-act="go-jadwal" data-tab="upcoming">Lihat jadwal</button></div>
     <div class="card-b">${calView(true)}</div></div>
   
   <div class="cols" style="margin-top:0">
@@ -3115,15 +3132,22 @@ function viewBooking(id){
       ${b.note?`<dt>Catatan</dt><dd>${esc(b.note)}</dd>`:''}</dl>
     <div class="moneybox"><div class="r"><span>Total</span><b>${rp(b.total)}</b></div><div class="r"><span>Terbayar</span><b class="pos">${rp(pay)}</b></div><div class="r"><span>Sisa tagihan</span><b class="${rest?'neg':''}">${rp(rest)}</b></div>
       <div class="prog" style="margin:8px 0"><i style="width:${pct}%"></i></div>${isDrvSvc(b)?'</div>'+tripHtml(b):`<div class="r"><span>Biaya perjalanan (BBM, tol, dll.)</span><b>${rp(cost)}</b></div><div class="r"><span>Laba jalan (terbayar dikurangi biaya)</span><b class="${pay-cost<0?'neg':''}">${rp(pay-cost)}</b></div></div>`}
-    <div class="actgrid">
-      <button class="btn" data-act="new-tx" data-type="in" data-booking="${b.id}" data-cat="${rest?'Pelunasan':'Pembayaran sewa'}" data-amount="${rest||''}" data-back="1">${icon('arrowDown',15)} Catat pembayaran</button>
-      <button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-back="1">${icon('arrowUp',15)} Catat pengeluaran</button>
-      ${isDrvSvc(b)?`<button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-cat="BBM" data-back="1">${icon('arrowUp',15)} Catat BBM</button><button class="btn" data-act="new-tx" data-type="out" data-booking="${b.id}" data-cat="Tol" data-back="1">${icon('arrowUp',15)} Catat tol</button>`:''}
-      <button class="btn" data-act="inv-for-booking" data-id="${b.id}">${icon('list',15)} ${invOf(b.id)?'Lihat invoice':'Buat invoice'}</button>
-      <button class="btn" data-act="nota-for-booking" data-id="${b.id}">${icon('receipt',15)} Buat nota</button>
-      <button class="btn" data-act="gcal-one" data-id="${b.id}">${icon('calendar',15)} Catat ke Google Calendar</button>
-      ${b.phone?`<a class="btn" href="https://wa.me/${normPhone(b.phone)}?text=${encodeURIComponent(bookingText(b))}" target="_blank" rel="noopener">${icon('phone',15)} Kirim WhatsApp</a>`:''}
-      ${b.driver&&b.premi>0?`<button class="btn" data-act="drv-pay" data-id="${b.id}">${icon('check',15)} ${drvOk(b)?'Batalkan premi terbayar':'Tandai premi terbayar'}</button>`:''}
+    <div class="qa">
+      <div class="qa-h">Catat</div>
+      <div class="qa-row">
+        <button class="qa-b c-in" data-act="new-tx" data-type="in" data-booking="${b.id}" data-cat="${rest?'Pelunasan':'Pembayaran sewa'}" data-amount="${rest||''}" data-back="1">${icon('arrowDown',17)}<span>Bayar</span></button>
+        <button class="qa-b c-out" data-act="new-tx" data-type="out" data-booking="${b.id}" data-back="1">${icon('arrowUp',17)}<span>Keluar</span></button>
+        ${isDrvSvc(b)?`<button class="qa-b c-out" data-act="new-tx" data-type="out" data-booking="${b.id}" data-cat="BBM" data-back="1">${icon('arrowUp',17)}<span>BBM</span></button><button class="qa-b c-out" data-act="new-tx" data-type="out" data-booking="${b.id}" data-cat="Tol" data-back="1">${icon('arrowUp',17)}<span>Tol</span></button>`:''}
+      </div>
+      <div class="qa-h">Dokumen &amp; kirim</div>
+      <div class="qa-row">
+        <button class="qa-b c-doc" data-act="inv-for-booking" data-id="${b.id}">${icon('list',17)}<span>Invoice</span></button>
+        <button class="qa-b c-doc" data-act="nota-for-booking" data-id="${b.id}">${icon('receipt',17)}<span>Nota</span></button>
+        <button class="qa-b c-doc" data-act="gcal-one" data-id="${b.id}">${icon('calendar',17)}<span>Kalender</span></button>
+        ${b.phone?`<a class="qa-b c-doc" href="https://wa.me/${normPhone(b.phone)}?text=${encodeURIComponent(bookingText(b))}" target="_blank" rel="noopener">${icon('phone',17)}<span>WhatsApp</span></a>`:''}
+      </div>
+      ${(b.driver&&b.premi>0)||!(b.expReset&&b.expReset.at)&&DB.transactions.some(t=>t.bookingId===b.id&&t.type==='out'&&t.auto!=='net')?`<div class="qa-foot">${b.driver&&b.premi>0?`<button class="btn sm" data-act="drv-pay" data-id="${b.id}">${icon('check',15)} ${drvOk(b)?'Batalkan premi':'Premi terbayar'}</button>`:''}${!(b.expReset&&b.expReset.at)&&DB.transactions.some(t=>t.bookingId===b.id&&t.type==='out'&&t.auto!=='net')?`<button class="btn sm rst" data-act="exp-reset" data-id="${b.id}">${icon('reset',15)} Reset pengeluaran</button>`:''}</div>`:''}
+      ${(b.expReset&&b.expReset.at)?`<div class="qa-reset"><span>Pengeluaran dihitung ulang sejak ${fDate(new Date(b.expReset.at))}.</span><button class="btn sm" data-act="exp-unreset" data-id="${b.id}">Batalkan</button></div>`:''}
     </div>
     <div class="sub">Riwayat keuangan</div>
     ${txs.length?txs.map(t=>`<div class="mini-tx"><span>${esc(t.cat)} <small class="mute">${fDate(pd(t.date))}${t.hold?', dana sewa':''}</small></span><b class="${t.hold?'mute':(t.type==='in'?'pos':'neg')}">${t.type==='in'?'+':'-'}${rp(t.amount)}</b></div>`).join(''):'<p class="mute" style="font-size:13.5px">Belum ada catatan keuangan untuk jadwal ini.</p>'}`;
@@ -4130,7 +4154,7 @@ function invCard(){
   const tabs=[['open','Belum lunas',all.filter(isOpen).length],['paid','Lunas',all.filter(i=>cs.get(i.id).st==='paid').length],['all','Semua',all.length]];
   const row=i=>{const c=cs.get(i.id),done=c.st==='paid'||c.st==='void',l=(i.sent||[]).length;
     return `<div class="irow" data-act="inv-view" data-id="${i.id}" role="button" tabindex="0"><div style="min-width:0"><div class="it">${esc(i.cust)} ${invPill(i)}</div><small class="mute">${esc(i.no)} · jatuh tempo ${fD(i.due)}${l?' · sudah dikirim':''}</small></div><div class="ir"><b>${rp(done?c.total:c.rest)}</b><small class="mute">${done?'total':'sisa'}</small></div><button class="iconbtn" data-act="inv-send" data-id="${i.id}" aria-label="Kirim lewat WhatsApp">${icon('phone',17)}</button></div>`;};
-  return `<div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('list',18)} Invoice</h3><div class="seg">${tabs.map(t=>`<button class="${f===t[0]?'on':''}" data-act="itab" data-v="${t[0]}">${t[1]} <i style="font-style:normal;opacity:.7;font-size:12px">${t[2]}</i></button>`).join('')}</div></div>
+  return `<div class="card" style="margin-top:16px"><div class="card-h"><h3>${icon('list',17)} Invoice</h3><div class="seg">${tabs.map(t=>`<button class="${f===t[0]?'on':''}" data-act="itab" data-v="${t[0]}">${t[1]} <i style="font-style:normal;opacity:.7;font-size:12px">${t[2]}</i></button>`).join('')}</div></div>
     <div class="card-b">${act.length?`<p class="mute" style="font-size:13.5px;margin:2px 0 6px">Belum tertagih <b class="${out?'neg':''}">${rp(out)}</b>${od?` · <span class="neg">${od} jatuh tempo</span>`:''}</p>`:''}
     ${lim.length?lim.map(row).join(''):empty('list',all.length?'Tidak ada invoice pada tab ini.':'Belum ada invoice. Buat dari jadwal, lalu kirim ke pelanggan lewat WhatsApp.',`<button class="btn primary sm" data-act="inv-new">${icon('plus',15)} Invoice baru</button>`)}
     ${rows.length>6?`<button class="btn sm block" style="margin-top:10px" data-act="iall">${state.iAll?'Tampilkan lebih sedikit':'Lihat semua ('+rows.length+')'}</button>`:''}</div></div>`;
@@ -4154,6 +4178,16 @@ actions['inv-void']=async d=>{const i=getInv(d.id);if(!i)return;if(!await ask('B
 actions['inv-restore']=d=>{const i=getInv(d.id);if(!i)return;if(invOf(i.bookingId)){toast('Jadwal ini sudah punya invoice aktif lain.','bad');return;}i.status='aktif';save();render();viewInvoice(i.id);toast('Invoice diaktifkan lagi.');};
 actions['inv-del']=async d=>{const i=getInv(d.id);if(!i)return;if(!await ask('Hapus invoice?',`Invoice ${i.no} dihapus permanen. Catatan pembayaran di jadwal tidak ikut terhapus.`,'Hapus',true))return;DB.invoices=DB.invoices.filter(x=>x.id!==i.id);save();closeModal();render();toast('Invoice dihapus.');};
 actions['fsec']=d=>{state.fSec=d.v;render();const b=document.querySelector('.fseg button.on');if(b&&b.parentElement){const w=b.parentElement;w.scrollLeft=b.offsetLeft-(w.clientWidth-b.offsetWidth)/2;}};
+actions['exp-reset']=async d=>{
+  const b=getB(d.id);if(!b)return;
+  const ids=DB.transactions.filter(t=>t.bookingId===b.id&&t.type==='out'&&t.auto!=='net'&&!expOff(b,t)).map(t=>t.id);
+  if(!ids.length){toast('Pengeluaran sudah Rp 0, tidak ada yang perlu direset.');return;}
+  if(!await ask('Reset rincian pengeluaran?','Rincian biaya jadwal '+b.code+' ('+rp(costOf(b))+') dihitung ulang dari Rp 0. Transaksi, riwayat keuangan, dan invoice tidak dihapus. Reset bisa dibatalkan kapan saja.','Reset'))return;
+  const o=b.expReset&&Array.isArray(b.expReset.ids)?b.expReset.ids:[];
+  b.expReset={at:new Date().toISOString(),ids:o.concat(ids)};
+  save();render();viewBooking(b.id);toast('Rincian pengeluaran direset.');
+};
+actions['exp-unreset']=d=>{const b=getB(d.id);if(!b)return;b.expReset=null;save();render();viewBooking(b.id);toast('Reset dibatalkan, pengeluaran tampil lagi.');};
 actions['fleet-reset']=async()=>{if(!await ask('Reset statistik armada?','Angka statistik Innova Reborn dan Xenia dihitung ulang mulai hari ini. Data jadwal, transaksi, dan invoice tidak dihapus, dan reset bisa dibatalkan kapan saja.','Reset'))return;DB.settings.fleetFrom=toD(new Date());save();render();toast('Statistik armada direset.');};
 actions['rs-tog']=d=>{RS_OPEN[d.k]=!RS_OPEN[d.k];render();};
 actions['fleet-unreset']=()=>{RS_OPEN.fleet=false;DB.settings.fleetFrom='';save();render();toast('Reset dibatalkan, semua data tampil lagi.');};
@@ -4620,7 +4654,7 @@ function notaDraw(cv,d,logo,C0){
 }
 
 /* Pilih tanggal nota memakai pemilih tanggal aplikasi (input date bawaan sering tidak muncul di Android) */
-const notaDay=(label,name,val)=>`<div class="fld" data-nd="${name}"><span>${label}</span><button type="button" class="dbtn" aria-label="${esc(label)} - pilih tanggal">${icon('calendar',18)}<b>${esc(fDay(val))}</b></button><input type="hidden" name="${name}" value="${esc(val||'')}"></div>`;
+const notaDay=(label,name,val)=>`<div class="fld" data-nd="${name}"><span>${label}</span><button type="button" class="dbtn" aria-label="${esc(label)} - pilih tanggal">${icon('calendar',17)}<b>${esc(fDay(val))}</b></button><input type="hidden" name="${name}" value="${esc(val||'')}"></div>`;
 function openNota(p){
   p=Object.assign(notaBlank(),p||{});
   const NC=notaNorm(DB.settings.nota);
