@@ -2302,7 +2302,8 @@ const APP_VERSION='1.7.0';
    Login admin (penghalang tampilan di perangkat ini)
 ========================================================= */
 const Auth={
-  K:'rental-auth',R:'rental-login-remember',S:'rental-session',
+  K:'rental-auth',R:'rental-login-remember',S:'rental-session',OFF:'rental-login-off',
+  enabled(){return this.rd(this.OFF)!=='1';},
   ok:false,pending:'',fails:0,lockUntil:0,_mem:{},
   h(str){str='rt$'+str;let h1=0xdeadbeef,h2=0x41c6ce57;
     for(let i=0,c;i<str.length;i++){c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
@@ -2319,7 +2320,7 @@ const Auth={
   dec(t){try{return decodeURIComponent(escape(atob(t)));}catch(e){return '';}},
   remembered(){try{const r=JSON.parse(this.rd(this.R));if(r&&r.u)return {u:r.u,p:this.dec(r.p||'')};}catch(e){}return null;},
   remember(u,p){this.wr(this.R,JSON.stringify({u:u,p:this.enc(p)}));},
-  restore(){try{if(sessionStorage.getItem(this.S)==='1')this.ok=true;}catch(e){}},
+  restore(){if(!this.enabled()){this.ok=true;return;}try{if(sessionStorage.getItem(this.S)==='1')this.ok=true;}catch(e){}},
   open(id){if(!getB(id))return;if(this.ok)viewBooking(id);else this.pending=id;},
   login(){
     const now=Date.now(),err=$('#lg-err'),card=$('#login-form');
@@ -2530,6 +2531,7 @@ function render(){
   const nav=[['dashboard',TX('nav_dashboard'),'dashboard'],['jadwal',TX('nav_jadwal'),'calendar'],['harga',TX('nav_harga'),'tag'],['keuangan',TX('nav_keuangan'),'wallet'],['pengaturan',TX('nav_pengaturan'),'settings']];
   const views={dashboard:vDashboard,jadwal:vJadwal,harga:vHarga,keuangan:vKeuangan,pengaturan:vPengaturan};
   if(!views[state.view])state.view='dashboard';
+  try{localStorage.setItem('rental-lastpage',JSON.stringify({v:state.view,jTab:state.jTab,jView:state.jView,fSec:state.fSec,hTab:state.hTab}));}catch(e){}
   let page;try{page=views[state.view]();}catch(e){console.error(e);page=`<div class="card"><div class="card-b"><h3>Halaman gagal dimuat</h3><p class="mute" style="margin:6px 0 12px">${esc(e&&e.message||'Terjadi kesalahan.')}</p><button class="btn primary" data-act="nav" data-v="dashboard">Kembali ke Beranda</button></div></div>`;}
   const brand=`<div class="brand"><div class="logo">${icon(s.icon,22)}</div><div><b>${esc(s.brand)}</b><small>${esc(s.tagline)}</small></div></div>`;
   $('#app').innerHTML=`
@@ -2853,8 +2855,8 @@ function vPengaturan(){
         ${fld('Password saat ini',`<input id="acc-cur" type="password" autocomplete="current-password">`,'Wajib diisi untuk menyimpan perubahan.')}
         <div class="grid2">${fld('Password baru',`<input id="acc-new" type="password" autocomplete="new-password">`,'Kosongkan jika password tidak diubah.')}${fld('Ulangi password baru',`<input id="acc-new2" type="password" autocomplete="new-password">`)}</div>
         ${btn('save-account','Simpan akun','primary')}`)}
-      ${row('Masuk dengan sidik jari',Fp.on()?'Aktif. Halaman login membuka sensor sidik jari lebih dulu.':'Isi Password saat ini di atas, lalu tekan Aktifkan. Butuh sensor sidik jari atau kunci layar di ponsel.',Fp.on()?btn('fp-disable','Nonaktifkan'):btn('fp-enable','Aktifkan','primary'))}
-      ${row('Keluar dari dashboard','Akun ini tersimpan di perangkat ini saja dan tidak ikut cadangan atau penyimpanan online.',btn('logout','Keluar'))}
+      ${row('Login dashboard',Auth.enabled()?'Aktif. Dashboard meminta username dan password saat dibuka. Untuk menonaktifkan, isi Password saat ini di atas.':'Nonaktif. Dashboard langsung terbuka tanpa login di perangkat ini.',Auth.enabled()?btn('login-disable','Nonaktifkan'):btn('login-enable','Aktifkan','primary'))}
+      ${Auth.enabled()?row('Masuk dengan sidik jari',Fp.on()?'Aktif. Halaman login membuka sensor sidik jari lebih dulu.':'Isi Password saat ini di atas, lalu tekan Aktifkan. Butuh sensor sidik jari atau kunci layar di ponsel.',Fp.on()?btn('fp-disable','Nonaktifkan'):btn('fp-enable','Aktifkan','primary'))+row('Keluar dari dashboard','Akun ini tersimpan di perangkat ini saja dan tidak ikut cadangan atau penyimpanan online.',btn('logout','Keluar')):''}
     </div>`,
     tema:()=>`<div class="scard">
       ${row('Mode tampilan','Terang atau gelap. Ikuti tema berarti mode mengikuti tema yang dipakai.',`<div class="seg">${[['light','Terang'],['dark','Gelap'],['auto','Ikuti tema']].map(o=>`<button class="${mode===o[0]?'on':''}" data-act="mode-set" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`)}
@@ -3698,6 +3700,17 @@ actions['fp-enable']=async()=>{
   catch(e){toast(e&&e.name==='NotAllowedError'?'Pendaftaran sidik jari dibatalkan.':'Sidik jari gagal diaktifkan di perangkat ini.','bad');}
 };
 actions['fp-disable']=async()=>{if(!await ask('Nonaktifkan sidik jari?','Login akan kembali memakai username dan password.','Nonaktifkan'))return;Auth.rm(Fp.K);toast('Sidik jari dinonaktifkan.');render();};
+actions['login-disable']=async()=>{
+  const c=Auth.cred(),el=$('#acc-cur');
+  if(!el||!Auth.check(c.u,el.value)){toast('Isi Password saat ini dengan benar dulu.','bad');return;}
+  if(!await ask('Nonaktifkan login?','Dashboard akan langsung terbuka tanpa username dan password di perangkat ini. Siapa pun yang memegang perangkat ini bisa membukanya.','Nonaktifkan'))return;
+  Auth.wr(Auth.OFF,'1');Auth.ok=true;try{sessionStorage.setItem(Auth.S,'1');}catch(e){}
+  toast('Login dinonaktifkan.');render();
+};
+actions['login-enable']=async()=>{
+  if(!await ask('Aktifkan login?','Dashboard akan meminta username dan password lagi saat dibuka berikutnya.','Aktifkan'))return;
+  Auth.rm(Auth.OFF);toast('Login diaktifkan.');render();
+};
 actions.logout=async()=>{if(!await ask('Keluar dari dashboard?','Anda perlu login lagi untuk membuka dashboard.','Keluar'))return;Auth.logout();};
 actions['save-account']=()=>{
   const u=$('#acc-u').value.trim(),cur=$('#acc-cur').value,n1=$('#acc-new').value,n2=$('#acc-new2').value,c=Auth.cred();
@@ -4905,6 +4918,9 @@ function notaPane(H){
   try{d=await Store.load();}catch(e){}
   DB=(d&&Array.isArray(d.vehicles)&&Array.isArray(d.bookings))?mergeDefaults(d):seed();
   DB.meta=DB.meta||{seq:0};DB.meta.notaAddr=1;
+  try{const lp=JSON.parse(localStorage.getItem('rental-lastpage')||'null');
+    if(lp&&['dashboard','jadwal','harga','keuangan','pengaturan'].indexOf(lp.v)>-1){state.view=lp.v;
+      ['jTab','jView','fSec','hTab'].forEach(k=>{if(typeof lp[k]==='string'&&lp[k])state[k]=lp[k];});}}catch(e){}
   save();render();registerSW();Sync.start();
   try{const q=new URLSearchParams(location.search).get('booking');if(q)setTimeout(()=>Auth.open(q),400);}catch(e){}
   setInterval(tick,30000);setTimeout(tick,2500);
